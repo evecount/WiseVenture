@@ -10,15 +10,20 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { BookOpen, Lightbulb, Map, Milestone, ShieldCheck, DraftingCompass, Telescope, Anchor, ShipWheel, BarChart, Scale, BookUser, FileText, Bot, Loader2, Info } from "lucide-react";
+import { BookOpen, Lightbulb, Map, Milestone, ShieldCheck, DraftingCompass, Telescope, Anchor, ShipWheel, BarChart, Scale, BookUser, FileText, Bot, Loader2, Info, Lock } from "lucide-react";
 import { costItems } from "@/lib/data";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
+const ACCESS_CODE = "LAUNCH";
+
 export function FounderWorkbook() {
   const [formData, setFormData] = React.useState<any>({});
   const [isLoading, setIsLoading] = React.useState(false);
+  const [accessCodeInput, setAccessCodeInput] = React.useState("");
+  const [unlocked, setUnlocked] = React.useState(false);
+  const [accessError, setAccessError] = React.useState("");
   const { toast } = useToast();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -54,6 +59,45 @@ export function FounderWorkbook() {
     }
   };
 
+  const handleAccessCodeSubmit = () => {
+    if (accessCodeInput === ACCESS_CODE) {
+      setUnlocked(true);
+      setAccessError("");
+    } else {
+      setAccessError("Invalid access code. Please try again.");
+    }
+  };
+
+  if (!unlocked) {
+    return (
+      <div className="bg-background">
+        <div className="container mx-auto max-w-md py-24 px-4 md:px-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-headline flex items-center gap-2"><Lock className="h-6 w-6" /> Access Required</CardTitle>
+              <CardDescription>
+                This workbook is by invitation only. Please enter the access code provided by the investor.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="access-code">Access Code</Label>
+                <Input
+                  id="access-code"
+                  type="password"
+                  value={accessCodeInput}
+                  onChange={(e) => setAccessCodeInput(e.target.value)}
+                  placeholder="Enter your code"
+                />
+                {accessError && <p className="text-destructive text-sm mt-2">{accessError}</p>}
+              </div>
+              <Button onClick={handleAccessCodeSubmit} className="w-full">Unlock Workbook</Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -652,5 +696,3 @@ export function FounderWorkbook() {
     </>
   );
 }
-
-    
