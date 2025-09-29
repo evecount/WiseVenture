@@ -8,7 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Rocket } from 'lucide-react';
+import { Loader2, Rocket, Wand2 } from 'lucide-react';
+import { analyzeSubmission, type AnalyzeSubmissionOutput } from '@/ai/flows/analyze-submission';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 type Submission = {
     id: string;
@@ -18,10 +21,23 @@ type Submission = {
     [key: string]: any;
 };
 
+type AnalysisState = {
+    [submissionId: string]: {
+        isLoading: boolean;
+        analysis?: AnalyzeSubmissionOutput;
+        error?: string;
+    };
+};
+
+// Define the investor mandate here. In a real app, this would come from user settings.
+const INVESTOR_MANDATE = "I invest in early-stage (pre-seed/seed) B2B SaaS companies in North America with a focus on AI, developer tools, and the future of work. I prefer capital-efficient businesses with a clear path to profitability and a strong technical founder.";
+
+
 export default function SubmissionsPage() {
     const [submissions, setSubmissions] = useState<Submission[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [promotingId, setPromotingId] = useState<string | null>(null);
+    const [analysisState, setAnalysisState] = useState<AnalysisState>({});
     const { toast } = useToast();
 
     const fetchSubmissions = async () => {
@@ -77,6 +93,23 @@ export default function SubmissionsPage() {
         }
     };
 
+    const handleAnalyzeSubmission = async (submission: Submission) => {
+        setAnalysisState(prev => ({ ...prev, [submission.id]: { isLoading: true } }));
+        try {
+            const submissionDetails = `Company: ${submission.companyName}. Pitch: ${submission.pitch}. Problem: ${submission.problem}. Customer: ${submission.customer}.`;
+            const result = await analyzeSubmission({
+                submissionDetails,
+                investorMandate: INVESTOR_MANDATE
+            });
+            setAnalysisState(prev => ({ ...prev, [submission.id]: { isLoading: false, analysis: result } }));
+        } catch (error) {
+            console.error("Error analyzing submission: ", error);
+            setAnalysisState(prev => ({ ...prev, [submission.id]: { isLoading: false, error: 'Analysis failed.' } }));
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not analyze submission.' });
+        }
+    };
+
+
     return (
         <div className="flex flex-col gap-8">
             <div>
@@ -125,17 +158,59 @@ export default function SubmissionsPage() {
                                                 })}
                                             </ul>
                                         </div>
-                                        <Button 
-                                            onClick={() => handlePromoteToOpportunity(submission)} 
-                                            disabled={promotingId === submission.id || submission.status === 'promoted'}
-                                        >
-                                            {promotingId === submission.id ? (
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            ) : (
-                                                <Rocket className="mr-2 h-4 w-4" />
-                                            )}
-                                            {submission.status === 'promoted' ? 'Promoted' : 'Promote to Opportunity'}
-                                        </Button>
+                                        
+                                        <Separator className="my-4" />
+
+                                        {analysisState[submission.id]?.analysis ? (
+                                            <div className="space-y-4">
+                                                <h4 className="font-semibold text-foreground">AI Analysis</h4>
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                                    <div className="space-y-2">
+                                                        <p className="font-medium">Mandate Fit</p>
+                                                        <div className="flex items-baseline gap-2">
+                                                           <p className="text-2xl font-bold text-primary">{analysisState[submission.id]!.analysis!.mandateFit.matchPercentage}%</p>
+                                                           <Badge>{analysisState[submission.id]!.analysis!.mandateFit.matchPercentage > 75 ? 'Strong Fit' : analysisState[submission.id]!.analysis!.mandateFit.matchPercentage > 50 ? 'Good Fit' : 'Low Fit'}</Badge>
+                                                        </div>
+                                                        <p className="text-muted-foreground italic">"{analysisState[submission.id]!.analysis!.mandateFit.rationale}"</p>
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <p className="font-medium">Market Snapshot</p>
+                                                        <p><strong>TAM:</strong> {analysisState[submission.id]!.analysis!.marketAnalysis.tam}</p>
+                                                        <p><strong>Saturation:</strong> {analysisState[submission.id]!.analysis!.marketAnalysis.marketSaturation}</p>
+                                                        <p><strong>Competitors:</strong> {analysisState[submission.id]!.analysis!.marketAnalysis.competitors.join(', ')}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : analysisState[submission.id]?.error ? (
+                                            <p className="text-destructive">{analysisState[submission.id]!.error}</p>
+                                        ) : null}
+
+                                        <div className="flex items-center gap-2 mt-4">
+                                             <Button 
+                                                onClick={() => handleAnalyzeSubmission(submission)}
+                                                disabled={analysisState[submission.id]?.isLoading}
+                                                variant="outline"
+                                            >
+                                                {analysisState[submission.id]?.isLoading ? (
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                ) : (
+                                                    <Wand2 className="mr-2 h-4 w-4" />
+                                                )}
+                                                {analysisState[submission.id]?.analysis ? 'Re-Analyze' : 'Analyze with AI'}
+                                            </Button>
+
+                                            <Button 
+                                                onClick={() => handlePromoteToOpportunity(submission)} 
+                                                disabled={promotingId === submission.id || submission.status === 'promoted'}
+                                            >
+                                                {promotingId === submission.id ? (
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                ) : (
+                                                    <Rocket className="mr-2 h-4 w-4" />
+                                                )}
+                                                {submission.status === 'promoted' ? 'Promoted' : 'Promote to Opportunity'}
+                                            </Button>
+                                        </div>
                                     </AccordionContent>
                                 </AccordionItem>
                             ))}
