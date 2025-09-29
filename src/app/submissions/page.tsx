@@ -8,8 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Rocket, Wand2 } from 'lucide-react';
+import { Loader2, Rocket, Wand2, Search } from 'lucide-react';
 import { analyzeSubmission, type AnalyzeSubmissionOutput } from '@/ai/flows/analyze-submission';
+import { findMatchingOpportunities, type FindMatchingOpportunitiesOutput } from '@/ai/flows/find-matching-opportunities';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 
@@ -18,8 +19,15 @@ type Submission = {
     companyName: string;
     submittedAt: Timestamp;
     status?: 'new' | 'promoted';
+    type?: 'full-workbook' | 'operator-pitch' | 'interest-form';
     [key: string]: any;
 };
+
+type Opportunity = {
+  id: string;
+  name: string;
+  description: string;
+}
 
 type AnalysisState = {
     [submissionId: string]: {
@@ -29,24 +37,39 @@ type AnalysisState = {
     };
 };
 
+type MatchState = {
+    [submissionId: string]: {
+        isLoading: boolean;
+        matches?: FindMatchingOpportunitiesOutput;
+        error?: string;
+    };
+};
+
 export default function SubmissionsPage() {
     const [submissions, setSubmissions] = useState<Submission[]>([]);
+    const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [promotingId, setPromotingId] = useState<string | null>(null);
     const [analysisState, setAnalysisState] = useState<AnalysisState>({});
+    const [matchState, setMatchState] = useState<MatchState>({});
     const [investorMandate, setInvestorMandate] = useState('');
     const { toast } = useToast();
 
-    const fetchSubmissions = useCallback(async () => {
+    const fetchSubmissionsAndOpportunities = useCallback(async () => {
         setIsLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db, "submissions"));
-            const submissionsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Submission));
+            const subsQuerySnapshot = await getDocs(collection(db, "submissions"));
+            const submissionsData = subsQuerySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Submission));
             submissionsData.sort((a, b) => b.submittedAt.toMillis() - a.submittedAt.toMillis());
             setSubmissions(submissionsData);
+
+            const oppsQuerySnapshot = await getDocs(collection(db, "opportunities"));
+            const opportunitiesData = oppsQuerySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Opportunity));
+            setOpportunities(opportunitiesData);
+
         } catch (error) {
-            console.error("Error fetching submissions: ", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not load submissions.' });
+            console.error("Error fetching data: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load submissions or opportunities.' });
         } finally {
             setIsLoading(false);
         }
@@ -60,14 +83,13 @@ export default function SubmissionsPage() {
             }
         } catch (error) {
             console.error("Error fetching investor mandate:", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not load investor mandate for analysis.' });
         }
-    }, [toast]);
+    }, []);
 
     useEffect(() => {
-        fetchSubmissions();
+        fetchSubmissionsAndOpportunities();
         fetchInvestorMandate();
-    }, [fetchSubmissions, fetchInvestorMandate]);
+    }, [fetchSubmissionsAndOpportunities, fetchInvestorMandate]);
 
     const handlePromoteToOpportunity = async (submission: Submission) => {
         setPromotingId(submission.id);
@@ -94,7 +116,7 @@ export default function SubmissionsPage() {
                 description: `${submission.companyName} has been promoted to an opportunity.`,
             });
             // Refresh the submissions list to show the updated status
-            fetchSubmissions();
+            fetchSubmissionsAndOpportunities();
 
         } catch (error) {
             console.error("Error promoting to opportunity: ", error);
@@ -129,6 +151,22 @@ export default function SubmissionsPage() {
         }
     };
 
+    const handleFindMatches = async (submission: Submission) => {
+        setMatchState(prev => ({ ...prev, [submission.id]: { isLoading: true } }));
+        try {
+            const submissionDetails = `Name: ${submission.name}. LinkedIn: ${submission.linkedin}. Pitch/Experience: ${submission.pitch}`;
+            const result = await findMatchingOpportunities({
+                submissionDetails,
+                opportunities,
+            });
+            setMatchState(prev => ({ ...prev, [submission.id]: { isLoading: false, matches: result } }));
+        } catch (error) {
+            console.error("Error finding matches:", error);
+            setMatchState(prev => ({ ...prev, [submission.id]: { isLoading: false, error: 'Matching failed.' } }));
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not find matching opportunities.' });
+        }
+    };
+
 
     return (
         <div className="flex flex-col gap-8">
@@ -154,8 +192,11 @@ export default function SubmissionsPage() {
                             {submissions.map(submission => (
                                 <AccordionItem key={submission.id} value={submission.id}>
                                     <AccordionTrigger>
-                                        <div className="flex justify-between w-full pr-4">
-                                            <span className="font-semibold">{submission.companyName || 'Untitled Project'}</span>
+                                        <div className="flex justify-between w-full pr-4 items-center">
+                                            <div className="flex items-center gap-3">
+                                                <span className="font-semibold">{submission.companyName || submission.name || 'Untitled Project'}</span>
+                                                {submission.type === 'operator-pitch' && <Badge variant="secondary">Operator</Badge>}
+                                            </div>
                                             <span className="text-sm text-muted-foreground">
                                                 {submission.submittedAt ? new Date(submission.submittedAt.seconds * 1000).toLocaleDateString() : 'No date'}
                                             </span>
@@ -166,7 +207,7 @@ export default function SubmissionsPage() {
                                             <h4 className="font-semibold text-foreground">Submission Details</h4>
                                             <ul>
                                                 {Object.entries(submission).map(([key, value]) => {
-                                                    if (key !== 'id' && key !== 'submittedAt' && value) {
+                                                    if (key !== 'id' && key !== 'submittedAt' && value && typeof value !== 'object') {
                                                         return (
                                                             <li key={key}>
                                                                 <strong>{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</strong>{' '}
@@ -181,7 +222,7 @@ export default function SubmissionsPage() {
                                         
                                         <Separator className="my-4" />
 
-                                        {analysisState[submission.id]?.analysis ? (
+                                        {submission.type !== 'operator-pitch' && analysisState[submission.id]?.analysis && (
                                             <div className="space-y-4">
                                                 <h4 className="font-semibold text-foreground">AI Analysis</h4>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
@@ -201,35 +242,72 @@ export default function SubmissionsPage() {
                                                     </div>
                                                 </div>
                                             </div>
-                                        ) : analysisState[submission.id]?.error ? (
-                                            <p className="text-destructive">{analysisState[submission.id]!.error}</p>
-                                        ) : null}
+                                        )}
+                                        {analysisState[submission.id]?.error && <p className="text-destructive text-sm">{analysisState[submission.id]!.error}</p>}
+
+                                        {submission.type === 'operator-pitch' && matchState[submission.id]?.matches && (
+                                            <div className="space-y-4">
+                                                <h4 className="font-semibold text-foreground">Top 3 Matching Opportunities</h4>
+                                                <div className="space-y-3">
+                                                    {matchState[submission.id]!.matches!.matches.map(match => (
+                                                        <div key={match.opportunityId} className="p-3 border rounded-md">
+                                                            <div className="flex justify-between items-center">
+                                                                <p className="font-semibold">{match.opportunityName}</p>
+                                                                <div className="flex items-baseline gap-2">
+                                                                    <p className="text-lg font-bold text-primary">{match.matchScore}%</p>
+                                                                    <Badge variant={match.matchScore > 75 ? "default" : "secondary"}>{match.matchScore > 75 ? 'Strong Match' : 'Good Match'}</Badge>
+                                                                </div>
+                                                            </div>
+                                                            <p className="text-sm text-muted-foreground italic mt-1">"{match.rationale}"</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
+                                        {matchState[submission.id]?.error && <p className="text-destructive text-sm">{matchState[submission.id]!.error}</p>}
+
 
                                         <div className="flex items-center gap-2 mt-4">
-                                             <Button 
-                                                onClick={() => handleAnalyzeSubmission(submission)}
-                                                disabled={analysisState[submission.id]?.isLoading || !investorMandate}
-                                                variant="outline"
-                                            >
-                                                {analysisState[submission.id]?.isLoading ? (
-                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                ) : (
-                                                    <Wand2 className="mr-2 h-4 w-4" />
-                                                )}
-                                                {analysisState[submission.id]?.analysis ? 'Re-Analyze' : 'Analyze with AI'}
-                                            </Button>
+                                             {submission.type !== 'operator-pitch' ? (
+                                                <>
+                                                    <Button 
+                                                        onClick={() => handleAnalyzeSubmission(submission)}
+                                                        disabled={analysisState[submission.id]?.isLoading || !investorMandate}
+                                                        variant="outline"
+                                                    >
+                                                        {analysisState[submission.id]?.isLoading ? (
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                        ) : (
+                                                            <Wand2 className="mr-2 h-4 w-4" />
+                                                        )}
+                                                        {analysisState[submission.id]?.analysis ? 'Re-Analyze' : 'Analyze with AI'}
+                                                    </Button>
 
-                                            <Button 
-                                                onClick={() => handlePromoteToOpportunity(submission)} 
-                                                disabled={promotingId === submission.id || submission.status === 'promoted'}
-                                            >
-                                                {promotingId === submission.id ? (
-                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                ) : (
-                                                    <Rocket className="mr-2 h-4 w-4" />
-                                                )}
-                                                {submission.status === 'promoted' ? 'Promoted' : 'Promote to Opportunity'}
-                                            </Button>
+                                                    <Button 
+                                                        onClick={() => handlePromoteToOpportunity(submission)} 
+                                                        disabled={promotingId === submission.id || submission.status === 'promoted'}
+                                                    >
+                                                        {promotingId === submission.id ? (
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                        ) : (
+                                                            <Rocket className="mr-2 h-4 w-4" />
+                                                        )}
+                                                        {submission.status === 'promoted' ? 'Promoted' : 'Promote to Opportunity'}
+                                                    </Button>
+                                                </>
+                                             ) : (
+                                                <Button
+                                                    onClick={() => handleFindMatches(submission)}
+                                                    disabled={matchState[submission.id]?.isLoading || opportunities.length === 0}
+                                                >
+                                                    {matchState[submission.id]?.isLoading ? (
+                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                    ) : (
+                                                        <Search className="mr-2 h-4 w-4" />
+                                                    )}
+                                                    {matchState[submission.id]?.matches ? 'Rematch' : 'Find Matches'}
+                                                </Button>
+                                             )}
                                         </div>
                                     </AccordionContent>
                                 </AccordionItem>
