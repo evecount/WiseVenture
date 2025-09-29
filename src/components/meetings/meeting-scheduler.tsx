@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useProject } from '@/context/project-context';
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, getDocs, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, getDocs, Timestamp, where } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -57,7 +57,7 @@ export function MeetingScheduler() {
   const [isFetching, setIsFetching] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [alertInfo, setAlertInfo] = React.useState<AlertInfo | null>(null);
-  const { opportunities } = useProject();
+  const { opportunities, loading: projectsLoading } = useProject();
   const { toast } = useToast();
 
   const form = useForm<MeetingFormValues>({
@@ -77,9 +77,14 @@ export function MeetingScheduler() {
   });
 
   const fetchMeetings = React.useCallback(async () => {
+    if (opportunities.length === 0) {
+        setIsFetching(false);
+        return;
+    };
     setIsFetching(true);
     try {
-        const meetingsQuery = query(collection(db, "meetings"), orderBy("date", "desc"));
+        const opportunityIds = opportunities.map(o => o.id);
+        const meetingsQuery = query(collection(db, "meetings"), where("opportunityId", "in", opportunityIds), orderBy("date", "desc"));
         const querySnapshot = await getDocs(meetingsQuery);
         
         const oppsMap = new Map(opportunities.map(o => [o.id, o.name]));
@@ -104,10 +109,10 @@ export function MeetingScheduler() {
 
 
   React.useEffect(() => {
-    if (opportunities.length > 0) {
+    if (!projectsLoading) {
         fetchMeetings();
     }
-  }, [opportunities, fetchMeetings]);
+  }, [projectsLoading, fetchMeetings]);
 
   async function onSubmit(values: MeetingFormValues) {
     setIsSubmitting(true);

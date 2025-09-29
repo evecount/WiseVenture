@@ -19,12 +19,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <ProjectProvider>
       <SidebarProvider>
         <AppSidebar />
-        <SidebarInset>
-          <Header />
-          <main className="p-4 sm:p-6 lg:p-8">
-            {children}
-          </main>
-        </SidebarInset>
+        <div className="flex flex-1 flex-col">
+          <SidebarInset>
+            <Header />
+          </SidebarInset>
+          <SidebarInset>
+            <main className="p-4 sm:p-6 lg:p-8">
+              {children}
+            </main>
+          </SidebarInset>
+        </div>
       </SidebarProvider>
     </ProjectProvider>
   );
