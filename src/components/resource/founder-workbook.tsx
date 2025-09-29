@@ -469,8 +469,7 @@ export function FounderWorkbook() {
                           </div>
                           <div>
                               <h4 className="font-bold flex items-center gap-2"><BarChart className="h-5 w-5"/>Milestone 3: Ads LIVE & First Revenue</h4>
-                              <p className="text-sm text-muted-foreground mb-2">Goal: The business is public, generating data, and earning money.</p>
-                              <Table>
+                              <p className="text-sm text-muted-foreground mb-2">Goal: The business is public, generating data, and earning money.</p>                              <Table>
                                   <TableHeader><TableRow><TableHead>Micro-Task</TableHead><TableHead className="w-24">Status</TableHead><TableHead className="w-40">Target Date</TableHead></TableRow></TableHeader>
                                   <TableBody>
                                       <TableRow><TableCell>Tracking Setup: Install and test Google Analytics or similar tracking on your website.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
@@ -585,7 +584,7 @@ export function FounderWorkbook() {
 
               </div>
           </div>
+        </div>
       </div>
-    </div>
   );
 }
