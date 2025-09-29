@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -11,10 +10,51 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { BookOpen, Lightbulb, Map, Milestone, ShieldCheck, DraftingCompass, Telescope, Anchor, ShipWheel, BarChart, Scale, BookUser, FileText, Bot } from "lucide-react";
+import { BookOpen, Lightbulb, Map, Milestone, ShieldCheck, DraftingCompass, Telescope, Anchor, ShipWheel, BarChart, Scale, BookUser, FileText, Bot, Loader2 } from "lucide-react";
 import { costItems } from "@/lib/data";
+import { db } from "@/lib/firebase";
+import { collection, addDoc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 export function FounderWorkbook() {
+  const [formData, setFormData] = React.useState<any>({});
+  const [isLoading, setIsLoading] = React.useState(false);
+  const { toast } = useToast();
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { id, value } = e.target;
+    setFormData((prev: any) => ({ ...prev, [id]: value }));
+  };
+
+  const handleCheckboxChange = (id: string, checked: boolean) => {
+    setFormData((prev: any) => ({ ...prev, [id]: checked }));
+  };
+
+  const handleSubmit = async () => {
+    setIsLoading(true);
+    try {
+      await addDoc(collection(db, "submissions"), {
+        ...formData,
+        submittedAt: new Date(),
+      });
+      toast({
+        title: "Submission Successful",
+        description: "Your workbook has been submitted to the investor.",
+      });
+      setFormData({});
+    } catch (error) {
+      console.error("Error adding document: ", error);
+      toast({
+        variant: "destructive",
+        title: "Submission Failed",
+        description: "There was an error submitting your workbook. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
   return (
     <>
       <div className="bg-background">
@@ -51,25 +91,25 @@ export function FounderWorkbook() {
                   <div>
                     <Label htmlFor="risk-check-1">Am I willing to do 100% of the fulfillment (packing/shipping) for the first 50 orders myself? (5-10 hours/week)</Label>
                   </div>
-                  <Checkbox id="risk-check-1" />
+                  <Checkbox id="risk-check-1" onCheckedChange={(checked) => handleCheckboxChange("risk-check-1", checked as boolean)} />
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-md border">
                   <div>
                     <Label htmlFor="risk-check-2">Am I prepared to handle every customer service complaint (via email/social media) personally? (3-5 hours/week)</Label>
                   </div>
-                  <Checkbox id="risk-check-2" />
+                  <Checkbox id="risk-check-2" onCheckedChange={(checked) => handleCheckboxChange("risk-check-2", checked as boolean)} />
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-md border">
                   <div>
                     <Label htmlFor="risk-check-3">Can I commit 2 hours every Sunday to managing my books, inventory, and budgeting? (2 hours/week)</Label>
                   </div>
-                  <Checkbox id="risk-check-3" />
+                  <Checkbox id="risk-check-3" onCheckedChange={(checked) => handleCheckboxChange("risk-check-3", checked as boolean)} />
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-md border">
                   <div>
                     <Label htmlFor="risk-check-4">Do I accept that I will likely take $0 salary for the first 6 months to a year?</Label>
                   </div>
-                  <Checkbox id="risk-check-4" />
+                  <Checkbox id="risk-check-4" onCheckedChange={(checked) => handleCheckboxChange("risk-check-4", checked as boolean)} />
                 </div>
               </div>
             </CardContent>
@@ -79,37 +119,37 @@ export function FounderWorkbook() {
             <Card>
                 <CardContent className="p-6 space-y-4">
                     <div>
-                        <Label>My company name is</Label>
-                        <Input placeholder="Your Company Name" />
+                        <Label htmlFor="companyName">My company name is</Label>
+                        <Input id="companyName" placeholder="Your Company Name" onChange={handleInputChange} />
                     </div>
                     <div className="grid md:grid-cols-3 gap-4">
                         <div>
-                            <Label>We sell</Label>
-                            <Input placeholder="products/services" />
+                            <Label htmlFor="product">We sell</Label>
+                            <Input id="product" placeholder="products/services" onChange={handleInputChange}/>
                         </div>
                         <div>
-                            <Label>to</Label>
-                            <Input placeholder="target customer" />
+                            <Label htmlFor="customer">to</Label>
+                            <Input id="customer" placeholder="target customer" onChange={handleInputChange}/>
                         </div>
                         <div>
-                            <Label>to solve the problem of</Label>
-                            <Input placeholder="customer pain point" />
+                            <Label htmlFor="problem">to solve the problem of</Label>
+                            <Input id="problem" placeholder="customer pain point" onChange={handleInputChange}/>
                         </div>
                     </div>
                     <div>
-                        <Label>I have researched this and my inspiration is from observing competitors</Label>
-                        <Textarea placeholder="Describe your research and inspiration..." />
+                        <Label htmlFor="research">I have researched this and my inspiration is from observing competitors</Label>
+                        <Textarea id="research" placeholder="Describe your research and inspiration..." onChange={handleInputChange}/>
                     </div>
                     <div>
-                        <Label>I hope that I help people by</Label>
-                        <Textarea placeholder="Describe the impact you want to make..." />
+                        <Label htmlFor="impact">I hope that I help people by</Label>
+                        <Textarea id="impact" placeholder="Describe the impact you want to make..." onChange={handleInputChange}/>
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                            <Label>I have calculated the costs and plan to commit at least</Label>
+                            <Label htmlFor="investment">I have calculated the costs and plan to commit at least</Label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                                <Input type="number" placeholder="0.00" className="pl-7" />
+                                <Input id="investment" type="number" placeholder="0.00" className="pl-7" onChange={handleInputChange}/>
                             </div>
                         </div>
                         <div>
@@ -118,27 +158,27 @@ export function FounderWorkbook() {
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                            <Label>My business will allocate a monthly salary of</Label>
+                            <Label htmlFor="salary">My business will allocate a monthly salary of</Label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                                <Input type="number" placeholder="0.00" className="pl-7" />
+                                <Input id="salary" type="number" placeholder="0.00" className="pl-7" onChange={handleInputChange}/>
                             </div>
                         </div>
                         <div>
-                            <Label>for the founder/owner, starting in</Label>
-                            <Input type="date" />
+                            <Label htmlFor="salaryDate">for the founder/owner, starting in</Label>
+                            <Input id="salaryDate" type="date" onChange={handleInputChange}/>
                         </div>
                     </div>
                     <div>
-                        <Label>I will make this money by setting a target of making this number of sales per week</Label>
-                        <Input type="number" placeholder="Number of sales" />
+                        <Label htmlFor="salesTarget">I will make this money by setting a target of making this number of sales per week</Label>
+                        <Input id="salesTarget" type="number" placeholder="Number of sales" onChange={handleInputChange}/>
                         <p className="text-sm text-muted-foreground mt-1">within 3 months of me launching my business.</p>
                     </div>
 
                     <div className="pt-4">
                         <Label className="font-bold">Founder’s Commitment Statement</Label>
                         <p className="text-sm text-muted-foreground italic mb-4">I have reviewed the required sweat equity and the financial risks involved, and I commit to putting in the necessary personal time and effort. I acknowledge that success hinges primarily on my dedication, not solely on capital investment.</p>
-                        <Input placeholder="Your Signature" />
+                        <Input id="signature" placeholder="Your Signature" onChange={handleInputChange}/>
                     </div>
                 </CardContent>
             </Card>
@@ -154,12 +194,12 @@ export function FounderWorkbook() {
                     <CardDescription>The best companies don't sell products; they solve deep-seated problems. If your customer woke up tomorrow and your company vanished, what is the single thing they would miss the most?</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Label>Write the single, most painful problem your business exists to solve.</Label>
-                    <Textarea placeholder="Customer's painful problem..." />
+                    <Label htmlFor="painfulProblem">Write the single, most painful problem your business exists to solve.</Label>
+                    <Textarea id="painfulProblem" placeholder="Customer's painful problem..." onChange={handleInputChange} />
                     <Separator className="my-6" />
-                    <Label>Mini-Exercise: Write your Value Proposition in 15 words or less.</Label>
+                    <Label htmlFor="valueProposition">Mini-Exercise: Write your Value Proposition in 15 words or less.</Label>
                     <p className="text-sm text-muted-foreground mb-2">What makes your business unique where you are? How do people benefit from your system or products? It must tell the customer exactly what you do and why you're different.</p>
-                    <Input placeholder="Value Proposition: If you are explaining your business to a trusted friend or relative, what would you say?" />
+                    <Input id="valueProposition" placeholder="Value Proposition: If you are explaining your business to a trusted friend or relative, what would you say?" onChange={handleInputChange}/>
                   </CardContent>
                 </Card>
 
@@ -170,16 +210,16 @@ export function FounderWorkbook() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid md:grid-cols-2 gap-4">
-                        <div><Label>My First Customer's Name (Persona):</Label><Input /></div>
-                        <div><Label>Their Biggest Daily Frustration:</Label><Input /></div>
-                        <div><Label>How would I reach them?</Label><Input /></div>
-                        <div><Label>What is the first thing I would offer them?</Label><Input /></div>
+                        <div><Label htmlFor="personaName">My First Customer's Name (Persona):</Label><Input id="personaName" onChange={handleInputChange} /></div>
+                        <div><Label htmlFor="personaFrustration">Their Biggest Daily Frustration:</Label><Input id="personaFrustration" onChange={handleInputChange}/></div>
+                        <div><Label htmlFor="personaReach">How would I reach them?</Label><Input id="personaReach" onChange={handleInputChange}/></div>
+                        <div><Label htmlFor="personaOffer">What is the first thing I would offer them?</Label><Input id="personaOffer" onChange={handleInputChange}/></div>
                     </div>
                     <Separator className="my-4" />
-                    <Label className="font-semibold">Write a SCRIPT as if you were a Telemarketer.</Label>
-                    <Textarea placeholder="My name is... from... This call is an update/promotion/survey..." className="min-h-[150px]" />
-                    <Label>IF YES, Interested: Ask Qualifying Questions (e.g. Are you married?, Do you have children?)</Label>
-                    <Input placeholder="Your qualifying questions..." />
+                    <Label htmlFor="telemarketerScript" className="font-semibold">Write a SCRIPT as if you were a Telemarketer.</Label>
+                    <Textarea id="telemarketerScript" placeholder="My name is... from... This call is an update/promotion/survey..." className="min-h-[150px]" onChange={handleInputChange}/>
+                    <Label htmlFor="qualifyingQuestions">IF YES, Interested: Ask Qualifying Questions (e.g. Are you married?, Do you have children?)</Label>
+                    <Input id="qualifyingQuestions" placeholder="Your qualifying questions..." onChange={handleInputChange}/>
                   </CardContent>
                 </Card>
               </div>
@@ -197,22 +237,22 @@ export function FounderWorkbook() {
                     <CardContent>
                         <div className="space-y-4">
                             <div>
-                                <Label>The Runaway Calculation: How much money can the business spend (on non-inventory, operational costs) before the first sale?</Label>
+                                <Label htmlFor="runawayCalculation">The Runaway Calculation: How much money can the business spend (on non-inventory, operational costs) before the first sale?</Label>
                                 <div className="relative">
                                     <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                                    <Input type="number" placeholder="Calculated 3-Month Operating Cost" className="pl-7" />
+                                    <Input id="runawayCalculation" type="number" placeholder="Calculated 3-Month Operating Cost" className="pl-7" onChange={handleInputChange}/>
                                 </div>
                             </div>
                             <div>
-                                <Label>Why are you buying inventory? What market evidence (not hope!) confirms these units will sell within 90 days?</Label>
-                                <Textarea placeholder="Note: Only buy what you need to validate the market, not what you need to flood it." />
+                                <Label htmlFor="inventoryReason">Why are you buying inventory? What market evidence (not hope!) confirms these units will sell within 90 days?</Label>
+                                <Textarea id="inventoryReason" placeholder="Note: Only buy what you need to validate the market, not what you need to flood it." onChange={handleInputChange}/>
                             </div>
                             <Alert>
                                 <Lightbulb className="h-4 w-4" />
                                 <AlertTitle>Easy Win Checklist</AlertTitle>
                                 <AlertDescription>
-                                  <div className="flex items-center space-x-2"><Checkbox id="ew-bank" /><Label htmlFor="ew-bank">Opened a dedicated Business Bank Account.</Label></div>
-                                  <div className="flex items-center space-x-2"><Checkbox id="ew-expense" /><Label htmlFor="ew-expense">Set up a basic Expense Tracking System (even a simple spreadsheet).</Label></div>
+                                  <div className="flex items-center space-x-2"><Checkbox id="ew-bank" onCheckedChange={(c) => handleCheckboxChange('ew-bank', c as boolean)} /><Label htmlFor="ew-bank">Opened a dedicated Business Bank Account.</Label></div>
+                                  <div className="flex items-center space-x-2"><Checkbox id="ew-expense" onCheckedChange={(c) => handleCheckboxChange('ew-expense', c as boolean)} /><Label htmlFor="ew-expense">Set up a basic Expense Tracking System (even a simple spreadsheet).</Label></div>
                                 </AlertDescription>
                             </Alert>
                             <Alert variant="destructive">
@@ -254,7 +294,7 @@ export function FounderWorkbook() {
                                                     <TableCell>
                                                         <div className="relative">
                                                             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                                                            <Input type="number" placeholder="0.00" className="pl-7 text-right" />
+                                                            <Input id={`cost-${catIndex}-${itemIndex}`} type="number" placeholder="0.00" className="pl-7 text-right" onChange={handleInputChange}/>
                                                         </div>
                                                     </TableCell>
                                                 </TableRow>
@@ -274,39 +314,39 @@ export function FounderWorkbook() {
                     <div>
                       <h4 className="font-semibold text-primary">I. Pricing & Profitability</h4>
                       <div className="mt-2 space-y-4 rounded-md border p-4">
-                        <Label>Cost of Goods Sold (COGS) & Margin: Calculate the true cost of one unit. (Raw Material + Labor/Assembly + Packaging + Shipping to your warehouse).</Label>
-                        <div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input type="number" placeholder="COGS per Unit" className="pl-7"/></div>
-                        <Label>Breakeven Volume: Your monthly Fixed Operating Costs are $X. How many units must you sell each month to cover only those fixed costs?</Label>
-                        <Input type="number" placeholder="Units per month" />
-                        <Label>Retail Price Formula: Based on your COGS, what is your necessary wholesale price (2x COGS) and retail price (3x COGS)? Define your pricing strategy for high-volume sales.</Label>
-                        <Textarea placeholder="Wholesale price, retail price, and pricing strategy..." />
+                        <Label htmlFor="cogs">Cost of Goods Sold (COGS) & Margin: Calculate the true cost of one unit. (Raw Material + Labor/Assembly + Packaging + Shipping to your warehouse).</Label>
+                        <div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="cogs" type="number" placeholder="COGS per Unit" className="pl-7" onChange={handleInputChange}/></div>
+                        <Label htmlFor="breakevenVolume">Breakeven Volume: Your monthly Fixed Operating Costs are $X. How many units must you sell each month to cover only those fixed costs?</Label>
+                        <Input id="breakevenVolume" type="number" placeholder="Units per month" onChange={handleInputChange}/>
+                        <Label htmlFor="retailPriceFormula">Retail Price Formula: Based on your COGS, what is your necessary wholesale price (2x COGS) and retail price (3x COGS)? Define your pricing strategy for high-volume sales.</Label>
+                        <Textarea id="retailPriceFormula" placeholder="Wholesale price, retail price, and pricing strategy..." onChange={handleInputChange}/>
                       </div>
                     </div>
                     <div>
                       <h4 className="font-semibold text-primary">II. Financial Structure</h4>
                       <div className="mt-2 space-y-4 rounded-md border p-4">
-                        <Label>The 6-Month Runway (Cash Management): Calculate your total Monthly Operating Cost (MOC). How much capital reserve do you need to survive 6 months of zero sales? (MOC x 6)</Label>
-                        <div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input type="number" placeholder="Capital Reserve" className="pl-7"/></div>
-                        <Label>Customer Acquisition Cost (CAC): If you spend $500 on Instagram Ads, and that results in 50 customers, your CAC is $10. Is your profit margin high enough to justify spending this amount to acquire one customer?</Label>
-                        <Textarea placeholder="Justify your CAC..." />
+                        <Label htmlFor="runway6Month">The 6-Month Runway (Cash Management): Calculate your total Monthly Operating Cost (MOC). How much capital reserve do you need to survive 6 months of zero sales? (MOC x 6)</Label>
+                        <div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="runway6Month" type="number" placeholder="Capital Reserve" className="pl-7" onChange={handleInputChange}/></div>
+                        <Label htmlFor="cacJustification">Customer Acquisition Cost (CAC): If you spend $500 on Instagram Ads, and that results in 50 customers, your CAC is $10. Is your profit margin high enough to justify spending this amount to acquire one customer?</Label>
+                        <Textarea id="cacJustification" placeholder="Justify your CAC..." onChange={handleInputChange}/>
                       </div>
                     </div>
                     <div>
                       <h4 className="font-semibold text-primary">III. Legal & Compliance</h4>
                       <div className="mt-2 space-y-4 rounded-md border p-4">
-                        <Label>Sales Tax / VAT Liability: Research the local threshold for registering for Sales Tax or VAT. What is the due date for your first tax filing?</Label>
-                        <Input type="date" />
-                        <Label>Product Liability & Terms: What single sentence in your website's Terms & Conditions limits your liability for misuse of your product? (This is crucial for physical goods.)</Label>
-                        <Textarea placeholder="Liability limiting sentence..." />
+                        <Label htmlFor="taxDueDate">Sales Tax / VAT Liability: Research the local threshold for registering for Sales Tax or VAT. What is the due date for your first tax filing?</Label>
+                        <Input id="taxDueDate" type="date" onChange={handleInputChange}/>
+                        <Label htmlFor="liabilitySentence">Product Liability & Terms: What single sentence in your website's Terms & Conditions limits your liability for misuse of your product? (This is crucial for physical goods.)</Label>
+                        <Textarea id="liabilitySentence" placeholder="Liability limiting sentence..." onChange={handleInputChange}/>
                       </div>
                     </div>
                     <div>
                       <h4 className="font-semibold text-primary">IV. Inventory & Logistics</h4>
                       <div className="mt-2 space-y-4 rounded-md border p-4">
-                        <Label>Minimum Order Quantity (MOQ) Risk: Your supplier requires an MOQ of 300 units. Based on your realistic sales forecast, how many months will it take you to sell this quantity? (Aim for less than 3 months)</Label>
-                        <Input type="number" placeholder="Months to sell MOQ" />
-                        <Label>Shipping Cost Strategy: Define your shipping pricing strategy: Is shipping Free (cost absorbed into product price), Flat Rate, or Calculated? (Must be finalized before launch).</Label>
-                        <Input placeholder="Free / Flat Rate / Calculated" />
+                        <Label htmlFor="moqRisk">Minimum Order Quantity (MOQ) Risk: Your supplier requires an MOQ of 300 units. Based on your realistic sales forecast, how many months will it take you to sell this quantity? (Aim for less than 3 months)</Label>
+                        <Input id="moqRisk" type="number" placeholder="Months to sell MOQ" onChange={handleInputChange}/>
+                        <Label htmlFor="shippingStrategy">Shipping Cost Strategy: Define your shipping pricing strategy: Is shipping Free (cost absorbed into product price), Flat Rate, or Calculated? (Must be finalized before launch).</Label>
+                        <Input id="shippingStrategy" placeholder="Free / Flat Rate / Calculated" onChange={handleInputChange}/>
                       </div>
                     </div>
                   </CardContent>
@@ -324,16 +364,16 @@ export function FounderWorkbook() {
                             <Table>
                                 <TableHeader><TableRow><TableHead>Pipeline Stage</TableHead><TableHead>Customer Activity</TableHead><TableHead>Your Action Defined</TableHead></TableRow></TableHeader>
                                 <TableBody>
-                                    <TableRow><TableCell className="font-semibold">1. Awareness</TableCell><TableCell>Hear about us.</TableCell><TableCell><Input placeholder="Your action..." /></TableCell></TableRow>
-                                    <TableRow><TableCell className="font-semibold">2. Interest</TableCell><TableCell>Example: Clicks through a social media link.</TableCell><TableCell><Input placeholder="Your action..." /></TableCell></TableRow>
-                                    <TableRow><TableCell className="font-semibold">3. Consideration</TableCell><TableCell>Example: Views the product or reviews page.</TableCell><TableCell><Input placeholder="Your action..." /></TableCell></TableRow>
-                                    <TableRow><TableCell className="font-semibold">4. Conversion</TableCell><TableCell>Example: Completes payment and checkout.</TableCell><TableCell><Input placeholder="Your action..." /></TableCell></TableRow>
-                                    <TableRow><TableCell className="font-semibold">5. Retention/Advocacy</TableCell><TableCell>Example: Receives product and follows up.</TableCell><TableCell><Input placeholder="Your action..." /></TableCell></TableRow>
+                                    <TableRow><TableCell className="font-semibold">1. Awareness</TableCell><TableCell>Hear about us.</TableCell><TableCell><Input id="pipeline-awareness" placeholder="Your action..." onChange={handleInputChange}/></TableCell></TableRow>
+                                    <TableRow><TableCell className="font-semibold">2. Interest</TableCell><TableCell>Example: Clicks through a social media link.</TableCell><TableCell><Input id="pipeline-interest" placeholder="Your action..." onChange={handleInputChange}/></TableCell></TableRow>
+                                    <TableRow><TableCell className="font-semibold">3. Consideration</TableCell><TableCell>Example: Views the product or reviews page.</TableCell><TableCell><Input id="pipeline-consideration" placeholder="Your action..." onChange={handleInputChange}/></TableCell></TableRow>
+                                    <TableRow><TableCell className="font-semibold">4. Conversion</TableCell><TableCell>Example: Completes payment and checkout.</TableCell><TableCell><Input id="pipeline-conversion" placeholder="Your action..." onChange={handleInputChange}/></TableCell></TableRow>
+                                    <TableRow><TableCell className="font-semibold">5. Retention/Advocacy</TableCell><TableCell>Example: Receives product and follows up.</TableCell><TableCell><Input id="pipeline-retention" placeholder="Your action..." onChange={handleInputChange}/></TableCell></TableRow>
                                 </TableBody>
                             </Table>
                             <Separator className="my-6" />
-                            <Label>The Emergency Plan: If your primary operational system (e.g., your computer, your website) crashed, who is the first person you call, and what is the immediate fallback plan?</Label>
-                            <Input placeholder="Emergency Contact/Plan..." />
+                            <Label htmlFor="emergencyPlan">The Emergency Plan: If your primary operational system (e.g., your computer, your website) crashed, who is the first person you call, and what is the immediate fallback plan?</Label>
+                            <Input id="emergencyPlan" placeholder="Emergency Contact/Plan..." onChange={handleInputChange}/>
                         </CardContent>
                     </Card>
                     <Card>
@@ -342,11 +382,11 @@ export function FounderWorkbook() {
                             <Table>
                                 <TableHeader><TableRow><TableHead>Step</TableHead><TableHead>Action Taken</TableHead><TableHead>Operational Standard (Goal)</TableHead><TableHead>Responsible</TableHead></TableRow></TableHeader>
                                 <TableBody>
-                                    <TableRow><TableCell>1. Order Received</TableCell><TableCell><Textarea defaultValue="System: Order confirmation email is automatically sent to the customer and the sales spreadsheet/CRM is updated." /></TableCell><TableCell>Immediate (within 1 minute)</TableCell><TableCell>Website/CRM Software</TableCell></TableRow>
-                                    <TableRow><TableCell>2. Inventory Check</TableCell><TableCell><Textarea defaultValue="Decision: Verify the item is in stock. IF YES → Proceed. IF NO → Immediately send a backorder notification to the customer." /></TableCell><TableCell>Within 1 hour of order receipt</TableCell><TableCell>Founder/Warehouse</TableCell></TableRow>
-                                    <TableRow><TableCell>3. Picking & Packing</TableCell><TableCell><Textarea defaultValue="The correct item is retrieved, packaged securely with branding, and labeled for shipping." /></TableCell><TableCell>Within 1 business day</TableCell><TableCell>Founder/Packer</TableCell></TableRow>
-                                    <TableRow><TableCell>4. Shipping & Tracking</TableCell><TableCell><Textarea defaultValue="The package is dropped off at the carrier (Post Office/Courier), and the tracking number is uploaded to the order system." /></TableCell><TableCell>Within 2 business days</TableCell><TableCell>Founder/Shipping Lead</TableCell></TableRow>
-                                    <TableRow><TableCell>5. Post-Fulfillment Check</TableCell><TableCell><Textarea defaultValue="System: Automatic email is sent to the customer two days after delivery confirmation, asking for a review or follow-up." /></TableCell><TableCell>Automated (via Email Service)</TableCell><TableCell>Email Marketing Software</TableCell></TableRow>
+                                    <TableRow><TableCell>1. Order Received</TableCell><TableCell><Textarea id="flow-order-received" defaultValue="System: Order confirmation email is automatically sent to the customer and the sales spreadsheet/CRM is updated." onChange={handleInputChange}/></TableCell><TableCell>Immediate (within 1 minute)</TableCell><TableCell>Website/CRM Software</TableCell></TableRow>
+                                    <TableRow><TableCell>2. Inventory Check</TableCell><TableCell><Textarea id="flow-inventory-check" defaultValue="Decision: Verify the item is in stock. IF YES → Proceed. IF NO → Immediately send a backorder notification to the customer." onChange={handleInputChange}/></TableCell><TableCell>Within 1 hour of order receipt</TableCell><TableCell>Founder/Warehouse</TableCell></TableRow>
+                                    <TableRow><TableCell>3. Picking & Packing</TableCell><TableCell><Textarea id="flow-picking-packing" defaultValue="The correct item is retrieved, packaged securely with branding, and labeled for shipping." onChange={handleInputChange}/></TableCell><TableCell>Within 1 business day</TableCell><TableCell>Founder/Packer</TableCell></TableRow>
+                                    <TableRow><TableCell>4. Shipping & Tracking</TableCell><TableCell><Textarea id="flow-shipping-tracking" defaultValue="The package is dropped off at the carrier (Post Office/Courier), and the tracking number is uploaded to the order system." onChange={handleInputChange}/></TableCell><TableCell>Within 2 business days</TableCell><TableCell>Founder/Shipping Lead</TableCell></TableRow>
+                                    <TableRow><TableCell>5. Post-Fulfillment Check</TableCell><TableCell><Textarea id="flow-post-fulfillment" defaultValue="System: Automatic email is sent to the customer two days after delivery confirmation, asking for a review or follow-up." onChange={handleInputChange}/></TableCell><TableCell>Automated (via Email Service)</TableCell><TableCell>Email Marketing Software</TableCell></TableRow>
                                 </TableBody>
                             </Table>
                         </CardContent>
@@ -360,13 +400,13 @@ export function FounderWorkbook() {
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Platform</TableHead><TableHead>Does My Ideal Client Live Here?</TableHead><TableHead>Why This Platform is My Best Option</TableHead></TableRow></TableHeader>
                                     <TableBody>
-                                        <TableRow><TableCell>Instagram/TikTok</TableCell><TableCell className="text-center"><Checkbox /></TableCell><TableCell><Input /></TableCell></TableRow>
-                                        <TableRow><TableCell>Facebook Groups</TableCell><TableCell className="text-center"><Checkbox /></TableCell><TableCell><Input /></TableCell></TableRow>
-                                        <TableRow><TableCell>Pinterest</TableCell><TableCell className="text-center"><Checkbox /></TableCell><TableCell><Input /></TableCell></TableRow>
-                                        <TableRow><TableCell>YouTube</TableCell><TableCell className="text-center"><Checkbox /></TableCell><TableCell><Input /></TableCell></TableRow>
+                                        <TableRow><TableCell>Instagram/TikTok</TableCell><TableCell className="text-center"><Checkbox id="channel-insta" onCheckedChange={(c) => handleCheckboxChange('channel-insta', c as boolean)}/></TableCell><TableCell><Input id="reason-insta" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Facebook Groups</TableCell><TableCell className="text-center"><Checkbox id="channel-fb" onCheckedChange={(c) => handleCheckboxChange('channel-fb', c as boolean)}/></TableCell><TableCell><Input id="reason-fb" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Pinterest</TableCell><TableCell className="text-center"><Checkbox id="channel-pinterest" onCheckedChange={(c) => handleCheckboxChange('channel-pinterest', c as boolean)}/></TableCell><TableCell><Input id="reason-pinterest" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>YouTube</TableCell><TableCell className="text-center"><Checkbox id="channel-youtube" onCheckedChange={(c) => handleCheckboxChange('channel-youtube', c as boolean)}/></TableCell><TableCell><Input id="reason-youtube" onChange={handleInputChange}/></TableCell></TableRow>
                                     </TableBody>
                                 </Table>
-                                <Label className="mt-4 block">My Primary Marketing Channel for the next 90 days will be:</Label><Input />
+                                <Label htmlFor="primaryChannel" className="mt-4 block">My Primary Marketing Channel for the next 90 days will be:</Label><Input id="primaryChannel" onChange={handleInputChange}/>
                             </div>
                             <Separator />
                             <div>
@@ -375,25 +415,25 @@ export function FounderWorkbook() {
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Test Variable</TableHead><TableHead>Messaging A (Bold Statement/Hook)</TableHead><TableHead>Messaging B (Practical Benefit/Solution)</TableHead><TableHead>Result (After 7 Days)</TableHead></TableRow></TableHeader>
                                     <TableBody>
-                                        <TableRow><TableCell>Headline/Title</TableCell><TableCell><Input /></TableCell><TableCell><Input /></TableCell><TableCell><Input /></TableCell></TableRow>
-                                        <TableRow><TableCell>Call-to-Action (CTA)</TableCell><TableCell><Input /></TableCell><TableCell><Input /></TableCell><TableCell><Input /></TableCell></TableRow>
-                                        <TableRow><TableCell>Visual/Image</TableCell><TableCell><Textarea placeholder="Describe style A" /></TableCell><TableCell><Textarea placeholder="Describe style B" /></TableCell><TableCell><Input /></TableCell></TableRow>
+                                        <TableRow><TableCell>Headline/Title</TableCell><TableCell><Input id="test-headline-a" onChange={handleInputChange}/></TableCell><TableCell><Input id="test-headline-b" onChange={handleInputChange}/></TableCell><TableCell><Input id="test-headline-result" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Call-to-Action (CTA)</TableCell><TableCell><Input id="test-cta-a" onChange={handleInputChange}/></TableCell><TableCell><Input id="test-cta-b" onChange={handleInputChange}/></TableCell><TableCell><Input id="test-cta-result" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Visual/Image</TableCell><TableCell><Textarea id="test-visual-a" placeholder="Describe style A" onChange={handleInputChange}/></TableCell><TableCell><Textarea id="test-visual-b" placeholder="Describe style B" onChange={handleInputChange}/></TableCell><TableCell><Input id="test-visual-result" onChange={handleInputChange}/></TableCell></TableRow>
                                     </TableBody>
                                 </Table>
                             </div>
                             <Separator />
                             <div>
                                 <h4 className="font-semibold">3. The Daily Marketing Win</h4>
-                                <Label>What is the one small marketing task you will complete every single day, no matter what?</Label>
-                                <Input placeholder="Example: Post one Instagram Story, comment on five competitor posts..." />
+                                <Label htmlFor="dailyMarketingWin">What is the one small marketing task you will complete every single day, no matter what?</Label>
+                                <Input id="dailyMarketingWin" placeholder="Example: Post one Instagram Story, comment on five competitor posts..." onChange={handleInputChange}/>
                             </div>
                             <Alert>
                                 <Milestone className="h-4 w-4" />
                                 <AlertTitle>Final Checklist for Launch Readiness:</AlertTitle>
                                 <AlertDescription>
-                                    <div className="flex items-center space-x-2"><Checkbox id="fc-1" /><Label htmlFor="fc-1">My Primary Marketing Channel is selected and justified.</Label></div>
-                                  <div className="flex items-center space-x-2"><Checkbox id="fc-2" /><Label htmlFor="fc-2">I have three pieces of test content ready to deploy (Messaging A/B).</Label></div>
-                                  <div className="flex items-center space-x-2"><Checkbox id="fc-3" /><Label htmlFor="fc-3">I have identified my Daily Marketing Win and scheduled it for 15 minutes a day.</Label></div>
+                                    <div className="flex items-center space-x-2"><Checkbox id="fc-1" onCheckedChange={(c) => handleCheckboxChange('fc-1', c as boolean)}/><Label htmlFor="fc-1">My Primary Marketing Channel is selected and justified.</Label></div>
+                                  <div className="flex items-center space-x-2"><Checkbox id="fc-2" onCheckedChange={(c) => handleCheckboxChange('fc-2', c as boolean)}/><Label htmlFor="fc-2">I have three pieces of test content ready to deploy (Messaging A/B).</Label></div>
+                                  <div className="flex items-center space-x-2"><Checkbox id="fc-3" onCheckedChange={(c) => handleCheckboxChange('fc-3', c as boolean)}/><Label htmlFor="fc-3">I have identified my Daily Marketing Win and scheduled it for 15 minutes a day.</Label></div>
                                 </AlertDescription>
                             </Alert>
                         </CardContent>
@@ -411,13 +451,13 @@ export function FounderWorkbook() {
                             <div>
                                 <h4 className="font-semibold">The Physical Reality (Sourcing & Inventory)</h4>
                                 <div className="mt-2 space-y-4 rounded-md border p-4">
-                                    <div><Label>The Supplier Hook: Who makes your product? (Name of manufacturer, artisan, or key supplier.)</Label><Input placeholder="Supplier Name/Source" /></div>
-                                    <div><Label>Quality Check: What is the single non-negotiable quality standard you demand from your supplier?</Label><Input placeholder="My Quality Standard" /></div>
+                                    <div><Label htmlFor="supplierName">The Supplier Hook: Who makes your product? (Name of manufacturer, artisan, or key supplier.)</Label><Input id="supplierName" placeholder="Supplier Name/Source" onChange={handleInputChange}/></div>
+                                    <div><Label htmlFor="qualityStandard">Quality Check: What is the single non-negotiable quality standard you demand from your supplier?</Label><Input id="qualityStandard" placeholder="My Quality Standard" onChange={handleInputChange}/></div>
                                     <div className="grid md:grid-cols-2 gap-4">
-                                        <div><Label>Inventory Risk (MOQ): What is the Minimum Order Quantity?</Label><Input type="number" placeholder="Supplier MOQ (Units)" /></div>
-                                        <div><Label>Cost of Initial Order</Label><div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input type="number" placeholder="Cost" className="pl-7"/></div></div>
+                                        <div><Label htmlFor="moq">Inventory Risk (MOQ): What is the Minimum Order Quantity?</Label><Input id="moq" type="number" placeholder="Supplier MOQ (Units)" onChange={handleInputChange}/></div>
+                                        <div><Label htmlFor="initialOrderCost">Cost of Initial Order</Label><div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="initialOrderCost" type="number" placeholder="Cost" className="pl-7" onChange={handleInputChange}/></div></div>
                                     </div>
-                                    <div><Label>Returns/Defects Plan: If 10% of your first order arrives damaged, what is your supplier's guaranteed resolution?</Label><Input placeholder="Defect Resolution Plan" /></div>
+                                    <div><Label htmlFor="defectPlan">Returns/Defects Plan: If 10% of your first order arrives damaged, what is your supplier's guaranteed resolution?</Label><Input id="defectPlan" placeholder="Defect Resolution Plan" onChange={handleInputChange}/></div>
                                 </div>
                             </div>
 
@@ -427,10 +467,10 @@ export function FounderWorkbook() {
                                     <Table>
                                         <TableHeader><TableRow><TableHead>Packaging Element</TableHead><TableHead>Your Decision / Cost per unit</TableHead><TableHead>Why It Matters</TableHead></TableRow></TableHeader>
                                         <TableBody>
-                                            <TableRow><TableCell>Primary Packaging</TableCell><TableCell><Input placeholder="Decision & Cost/Unit" /></TableCell><TableCell className="text-sm text-muted-foreground">Must protect the product and represent the brand quality.</TableCell></TableRow>
-                                            <TableRow><TableCell>Internal Branding</TableCell><TableCell><Input placeholder="Decision & Cost/Unit" /></TableCell><TableCell className="text-sm text-muted-foreground">Creates a memorable, shareable "unboxing" moment.</TableCell></TableRow>
-                                            <TableRow><TableCell>Shipping Protection</TableCell><TableCell><Input placeholder="Decision & Cost/Unit" /></TableCell><TableCell className="text-sm text-muted-foreground">Prevents damage claims, saving you money and hassle.</TableCell></TableRow>
-                                            <TableRow><TableCell>Shipping Carrier</TableCell><TableCell><Input placeholder="Decision & Avg. Cost/Shipment" /></TableCell><TableCell className="text-sm text-muted-foreground">Directly impacts your pricing strategy and customer satisfaction.</TableCell></TableRow>
+                                            <TableRow><TableCell>Primary Packaging</TableCell><TableCell><Input id="packaging-primary" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Must protect the product and represent the brand quality.</TableCell></TableRow>
+                                            <TableRow><TableCell>Internal Branding</TableCell><TableCell><Input id="packaging-branding" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Creates a memorable, shareable "unboxing" moment.</TableCell></TableRow>
+                                            <TableRow><TableCell>Shipping Protection</TableCell><TableCell><Input id="packaging-protection" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Prevents damage claims, saving you money and hassle.</TableCell></TableRow>
+                                            <TableRow><TableCell>Shipping Carrier</TableCell><TableCell><Input id="packaging-carrier" placeholder="Decision & Avg. Cost/Shipment" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Directly impacts your pricing strategy and customer satisfaction.</TableCell></TableRow>
                                         </TableBody>
                                     </Table>
                                 </div>
@@ -447,11 +487,11 @@ export function FounderWorkbook() {
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Micro-Task</TableHead><TableHead className="w-24">Status</TableHead><TableHead className="w-40">Target Date</TableHead></TableRow></TableHeader>
                                     <TableBody>
-                                        <TableRow><TableCell>Website Setup: Complete the minimum viable product (MVP) landing page.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Payment Gateway: Integrate and test the payment processing system.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Fulfillment System: Print out your Order Fulfillment Process and practice one mock order.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Inventory Count: Place the minimal, risk-managed first inventory order.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Ad Creative: Finalize and save the image/video files for your first three test ads.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
+                                        <TableRow><TableCell>Website Setup: Complete the minimum viable product (MVP) landing page.</TableCell><TableCell><Checkbox id="m1-website" onCheckedChange={(c) => handleCheckboxChange('m1-website', c as boolean)}/></TableCell><TableCell><Input id="m1-website-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Payment Gateway: Integrate and test the payment processing system.</TableCell><TableCell><Checkbox id="m1-payment" onCheckedChange={(c) => handleCheckboxChange('m1-payment', c as boolean)}/></TableCell><TableCell><Input id="m1-payment-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Fulfillment System: Print out your Order Fulfillment Process and practice one mock order.</TableCell><TableCell><Checkbox id="m1-fulfillment" onCheckedChange={(c) => handleCheckboxChange('m1-fulfillment', c as boolean)}/></TableCell><TableCell><Input id="m1-fulfillment-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Inventory Count: Place the minimal, risk-managed first inventory order.</TableCell><TableCell><Checkbox id="m1-inventory" onCheckedChange={(c) => handleCheckboxChange('m1-inventory', c as boolean)}/></TableCell><TableCell><Input id="m1-inventory-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Ad Creative: Finalize and save the image/video files for your first three test ads.</TableCell><TableCell><Checkbox id="m1-ad" onCheckedChange={(c) => handleCheckboxChange('m1-ad', c as boolean)}/></TableCell><TableCell><Input id="m1-ad-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                     </TableBody>
                                 </Table>
                             </div>
@@ -461,11 +501,11 @@ export function FounderWorkbook() {
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Micro-Task</TableHead><TableHead className="w-24">Status</TableHead><TableHead className="w-40">Target Date</TableHead></TableRow></TableHeader>
                                     <TableBody>
-                                        <TableRow><TableCell>Legal Structure: Finalize the decision on the business entity.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Bank Account: Open the dedicated business bank account.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Tax ID: Apply for and receive the necessary local tax identification or business number.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Software Setup: Subscribe to and link your accounting software.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>IP Protection: Conduct a preliminary online search for your business name and domain.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
+                                        <TableRow><TableCell>Legal Structure: Finalize the decision on the business entity.</TableCell><TableCell><Checkbox id="m2-legal" onCheckedChange={(c) => handleCheckboxChange('m2-legal', c as boolean)}/></TableCell><TableCell><Input id="m2-legal-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Bank Account: Open the dedicated business bank account.</TableCell><TableCell><Checkbox id="m2-bank" onCheckedChange={(c) => handleCheckboxChange('m2-bank', c as boolean)}/></TableCell><TableCell><Input id="m2-bank-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Tax ID: Apply for and receive the necessary local tax identification or business number.</TableCell><TableCell><Checkbox id="m2-tax" onCheckedChange={(c) => handleCheckboxChange('m2-tax', c as boolean)}/></TableCell><TableCell><Input id="m2-tax-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Software Setup: Subscribe to and link your accounting software.</TableCell><TableCell><Checkbox id="m2-software" onCheckedChange={(c) => handleCheckboxChange('m2-software', c as boolean)}/></TableCell><TableCell><Input id="m2-software-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>IP Protection: Conduct a preliminary online search for your business name and domain.</TableCell><TableCell><Checkbox id="m2-ip" onCheckedChange={(c) => handleCheckboxChange('m2-ip', c as boolean)}/></TableCell><TableCell><Input id="m2-ip-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                     </TableBody>
                                 </Table>
                             </div>
@@ -474,11 +514,11 @@ export function FounderWorkbook() {
                                 <p className="text-sm text-muted-foreground mb-2">Goal: The business is public, generating data, and earning money.</p>                              <Table>
                                     <TableHeader><TableRow><TableHead>Micro-Task</TableHead><TableHead className="w-24">Status</TableHead><TableHead className="w-40">Target Date</TableHead></TableRow></TableHeader>
                                     <TableBody>
-                                        <TableRow><TableCell>Tracking Setup: Install and test Google Analytics or similar tracking on your website.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Platform Launch: Launch your primary social media channel with 15 pieces of introductory content.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>Ad Launch: Set the daily budget and launch your A/B test marketing content.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>First Sale Audit: Process the first order entirely, confirming payment, shipping, and accounting work.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
-                                        <TableRow><TableCell>90-Day Review: Schedule a firm date on your calendar (Day 91) to review your Runway and North Star Metric.</TableCell><TableCell><Checkbox /></TableCell><TableCell><Input type="date" /></TableCell></TableRow>
+                                        <TableRow><TableCell>Tracking Setup: Install and test Google Analytics or similar tracking on your website.</TableCell><TableCell><Checkbox id="m3-tracking" onCheckedChange={(c) => handleCheckboxChange('m3-tracking', c as boolean)}/></TableCell><TableCell><Input id="m3-tracking-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Platform Launch: Launch your primary social media channel with 15 pieces of introductory content.</TableCell><TableCell><Checkbox id="m3-platform" onCheckedChange={(c) => handleCheckboxChange('m3-platform', c as boolean)}/></TableCell><TableCell><Input id="m3-platform-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Ad Launch: Set the daily budget and launch your A/B test marketing content.</TableCell><TableCell><Checkbox id="m3-ad-launch" onCheckedChange={(c) => handleCheckboxChange('m3-ad-launch', c as boolean)}/></TableCell><TableCell><Input id="m3-ad-launch-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>First Sale Audit: Process the first order entirely, confirming payment, shipping, and accounting work.</TableCell><TableCell><Checkbox id="m3-first-sale" onCheckedChange={(c) => handleCheckboxChange('m3-first-sale', c as boolean)}/></TableCell><TableCell><Input id="m3-first-sale-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>90-Day Review: Schedule a firm date on your calendar (Day 91) to review your Runway and North Star Metric.</TableCell><TableCell><Checkbox id="m3-review" onCheckedChange={(c) => handleCheckboxChange('m3-review', c as boolean)}/></TableCell><TableCell><Input id="m3-review-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                     </TableBody>
                                 </Table>
                             </div>
@@ -499,17 +539,17 @@ export function FounderWorkbook() {
                                         <TableRow>
                                             <TableCell>Legal & Tax Compliance: Research [Business Entity Structure] and [Sales Tax/VAT Registration] in your jurisdiction.</TableCell>
                                             <TableCell className="text-sm">1. Business Registration Certificate<br/>2. Tax ID/VAT Registration Number</TableCell>
-                                            <TableCell><Input type="date" /></TableCell>
+                                            <TableCell><Input id="doc-legal-date" type="date" onChange={handleInputChange}/></TableCell>
                                         </TableRow>
                                         <TableRow>
                                             <TableCell>Financial Rigor: Research local accounting standards and calculation of [Owner Salary] and [Breakeven Volume].</TableCell>
                                             <TableCell className="text-sm">3. Projected 12-Month Cash Flow Statement<br/>4. Bank Account Details</TableCell>
-                                            <TableCell><Input type="date" /></TableCell>
+                                            <TableCell><Input id="doc-financial-date" type="date" onChange={handleInputChange}/></TableCell>
                                         </TableRow>
                                         <TableRow>
                                             <TableCell>Operational Security: Define my [Supplier Contract] and [Website Terms & Conditions].</TableCell>
                                             <TableCell className="text-sm">5. Key Supplier Quote or Contract<br/>6. Draft of Website Terms of Service / Refund Policy</TableCell>
-                                            <TableCell><Input type="date" /></TableCell>
+                                            <TableCell><Input id="doc-ops-date" type="date" onChange={handleInputChange}/></TableCell>
                                         </TableRow>
                                     </TableBody>
                                 </Table>
@@ -518,9 +558,9 @@ export function FounderWorkbook() {
                                 <h4 className="font-semibold">The Commitment Portfolio</h4>
                                 <p className="text-sm text-muted-foreground mb-2">Attach or digitally reference the following final documents.</p>
                                 <div className="space-y-2">
-                                    <div className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" /><Label>Founder's CV / Resume</Label><Input type="file" className="ml-auto" /></div>
-                                    <div className="flex items-center gap-2"><Bot className="h-4 w-4 text-muted-foreground" /><Label>Initial Marketing Asset</Label><Input type="file" className="ml-auto" /></div>
-                                    <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-muted-foreground" /><Label>Proof of Funds</Label><Input type="file" className="ml-auto" /></div>
+                                    <div className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-cv">Founder's CV / Resume</Label><Input id="file-cv" type="file" className="ml-auto" /></div>
+                                    <div className="flex items-center gap-2"><Bot className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-marketing">Initial Marketing Asset</Label><Input id="file-marketing" type="file" className="ml-auto" /></div>
+                                    <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-funds">Proof of Funds</Label><Input id="file-funds" type="file" className="ml-auto" /></div>
                                 </div>
                             </div>
                         </CardContent>
@@ -535,21 +575,21 @@ export function FounderWorkbook() {
                                 <div>
                                     <h4 className="font-semibold flex items-center gap-2"><ShipWheel className="h-5 w-5" />SECTION I: The Strategic Core</h4>
                                     <div className="mt-2 space-y-2">
-                                        <div><Label>The Value Proposition:</Label><Input placeholder="Unique Selling Proposition (1 sentence)" /></div>
-                                        <div><Label>The North Star Metric:</Label><Input placeholder="e.g., Repeat Purchase Rate" /></div>
-                                        <div><Label>The First Customer:</Label><Input placeholder="Persona: age, location, pain point" /></div>
+                                        <div><Label htmlFor="review-usp">The Value Proposition:</Label><Input id="review-usp" placeholder="Unique Selling Proposition (1 sentence)" onChange={handleInputChange}/></div>
+                                        <div><Label htmlFor="review-north-star">The North Star Metric:</Label><Input id="review-north-star" placeholder="e.g., Repeat Purchase Rate" onChange={handleInputChange}/></div>
+                                        <div><Label htmlFor="review-customer">The First Customer:</Label><Input id="review-customer" placeholder="Persona: age, location, pain point" onChange={handleInputChange}/></div>
                                     </div>
                                 </div>
                                 <div>
                                     <h4 className="font-semibold flex items-center gap-2"><Anchor className="h-5 w-5" />SECTION II: The Financial Firewall</h4>
                                     <div className="mt-2 space-y-2">
-                                        <div><Label>The "First Dollar Out" Audit:</Label><Input placeholder="List 3 most expensive non-inventory items" /></div>
-                                        <div><Label>Inventory Risk Assessment:</Label><Input placeholder="Max units to hold for 6 months" /></div>
+                                        <div><Label htmlFor="review-first-dollar">The "First Dollar Out" Audit:</Label><Input id="review-first-dollar" placeholder="List 3 most expensive non-inventory items" onChange={handleInputChange}/></div>
+                                        <div><Label htmlFor="review-inventory-risk">Inventory Risk Assessment:</Label><Input id="review-inventory-risk" placeholder="Max units to hold for 6 months" onChange={handleInputChange}/></div>
                                         <div className="flex flex-col gap-2 pt-2">
-                                            <div className="flex items-center space-x-2"><Checkbox id="rr-1" /><Label htmlFor="rr-1">Create a dedicated business bank account.</Label></div>
-                                            <div className="flex items-center space-x-2"><Checkbox id="rr-2" /><Label htmlFor="rr-2">Set a daily budget cap for your first 7 days of ads.</Label></div>
-                                            <div className="flex items-center space-x-2"><Checkbox id="rr-3" /><Label htmlFor="rr-3">Calculate your 3-Month Runway budget.</Label></div>
-                                            <div className="flex items-center space-x-2"><Checkbox id="rr-4" /><Label htmlFor="rr-4">Confirm NO inventory purchase until Section IV is completed.</Label></div>
+                                            <div className="flex items-center space-x-2"><Checkbox id="rr-1" onCheckedChange={(c) => handleCheckboxChange('rr-1', c as boolean)} /><Label htmlFor="rr-1">Create a dedicated business bank account.</Label></div>
+                                            <div className="flex items-center space-x-2"><Checkbox id="rr-2" onCheckedChange={(c) => handleCheckboxChange('rr-2', c as boolean)} /><Label htmlFor="rr-2">Set a daily budget cap for your first 7 days of ads.</Label></div>
+                                            <div className="flex items-center space-x-2"><Checkbox id="rr-3" onCheckedChange={(c) => handleCheckboxChange('rr-3', c as boolean)} /><Label htmlFor="rr-3">Calculate your 3-Month Runway budget.</Label></div>
+                                            <div className="flex items-center space-x-2"><Checkbox id="rr-4" onCheckedChange={(c) => handleCheckboxChange('rr-4', c as boolean)} /><Label htmlFor="rr-4">Confirm NO inventory purchase until Section IV is completed.</Label></div>
                                         </div>
                                     </div>
                                 </div>
@@ -559,16 +599,16 @@ export function FounderWorkbook() {
                                 <h4 className="font-semibold">SECTION VI: The Resilience Audit (If Things Fail)</h4>
                                 <div className="mt-2 space-y-4">
                                     <div>
-                                        <Label>The Kill Switch Metric: What is the single, non-negotiable metric that, if consistently missed for three straight months, signals failure?</Label>
-                                        <Input placeholder="e.g., Sales are less than 50% of MOC" />
+                                        <Label htmlFor="killSwitch">The Kill Switch Metric: What is the single, non-negotiable metric that, if consistently missed for three straight months, signals failure?</Label>
+                                        <Input id="killSwitch" placeholder="e.g., Sales are less than 50% of MOC" onChange={handleInputChange}/>
                                     </div>
                                     <div>
-                                        <Label>The Pivot Strategy: If the current product/marketing fails, what is the single most viable alternative?</Label>
-                                        <Input placeholder="e.g., Change the price point, target a different customer" />
+                                        <Label htmlFor="pivotStrategy">The Pivot Strategy: If the current product/marketing fails, what is the single most viable alternative?</Label>
+                                        <Input id="pivotStrategy" placeholder="e.g., Change the price point, target a different customer" onChange={handleInputChange}/>
                                     </div>
                                     <div>
-                                        <Label>The Graceful Exit: If the business must close, what is the clear, legal plan for settling debts?</Label>
-                                        <Input placeholder="Final 3 Steps for Closure" />
+                                        <Label htmlFor="gracefulExit">The Graceful Exit: If the business must close, what is the clear, legal plan for settling debts?</Label>
+                                        <Input id="gracefulExit" placeholder="Final 3 Steps for Closure" onChange={handleInputChange}/>
                                     </div>
                                 </div>
                             </div>
@@ -578,10 +618,12 @@ export function FounderWorkbook() {
                     <div className="text-center space-y-4">
                         <p className="font-bold font-headline text-lg">Congratulations. You are now ready. Your story is written, your systems are defined, and your risks are managed. Now, go and launch with confidence.</p>
                         <div className="flex justify-center items-center gap-4">
-                            <Input placeholder="Completed by..." className="max-w-xs" />
-                            <Input type="date" className="max-w-xs" />
+                            <Input id="completedBy" placeholder="Completed by..." className="max-w-xs" onChange={handleInputChange}/>
+                            <Input id="completionDate" type="date" className="max-w-xs" onChange={handleInputChange}/>
                         </div>
-                        <Button size="lg">Submit Workbook</Button>
+                        <Button size="lg" onClick={handleSubmit} disabled={isLoading}>
+                            {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</> : "Submit Workbook"}
+                        </Button>
                     </div>
 
                 </div>

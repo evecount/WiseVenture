@@ -10,6 +10,7 @@ import {
   Rocket,
   CalendarCheck,
   ListTodo,
+  FileCode,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -24,6 +25,7 @@ const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/investments', label: 'Investments', icon: Briefcase },
   { href: '/opportunities', label: 'Opportunities', icon: Rocket },
+  { href: '/submissions', label: 'Submissions', icon: FileCode },
   { href: '/documents', label: 'Documents', icon: FileText },
   { href: '/tasks', label: 'Tasks', icon: ListTodo },
   { href: '/meetings', label: 'Meetings', icon: CalendarCheck },
