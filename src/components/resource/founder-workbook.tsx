@@ -213,73 +213,6 @@ export function FounderWorkbook() {
           )}
           
           <form id="workbook-form">
-          <Card className="mb-8">
-            <CardHeader className="flex flex-row items-start gap-4">
-              <Info className="h-8 w-8 text-primary mt-1" />
-              <div>
-                <CardTitle className="font-headline">A Note to the Ambitious Founder</CardTitle>
-                <CardDescription>How to get a foot in the door.</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Welcome. You've been given access to this guided workbook because an investor sees potential in your vision. This is the internal tool they use to vet opportunities before taking a formal meeting. It's designed to test your thinking, clarify your strategy, and prove you have the discipline required to build a real business.
-              </p>
-              <p className="text-muted-foreground mt-2">
-                Answering these questions thoughtfully is the single best way to get a foot in the door. Good luck.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="font-headline">A Note from The System Architect: Facing the Risk</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Welcome, Founder. This is not a manual; it's your story. You're not filling out forms—you're defining the foundational chapters of your future success. Your genius is the vision; this book provides the system. Write your story here.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-8 border-destructive">
-            <CardHeader>
-              <CardTitle className="font-headline text-destructive">Mandatory Audit: The Sweat Equity Threshold</CardTitle>
-              <CardDescription>
-                Before you commit, you must pass this test. Startups require enormous personal time, sacrifice, and the emotional resilience to do unglamorous work. If you are not prepared to be the CEO, the lead technician, the customer service agent, and the bookkeeper, this journey will likely end prematurely.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <h4 className="font-semibold">The Founder's Risk Check</h4>
-                <div className="flex items-center justify-between p-3 rounded-md border">
-                  <div>
-                    <Label htmlFor="risk-check-1">Am I willing to do 100% of the manual work for the first 50 sales/clients (e.g., packing orders, onboarding clients)? (5-10 hours/week)</Label>
-                  </div>
-                  <Checkbox id="risk-check-1" disabled={!isFormEnabled} onCheckedChange={(checked) => handleCheckboxChange("risk-check-1", checked as boolean)} />
-                </div>
-                <div className="flex items-center justify-between p-3 rounded-md border">
-                  <div>
-                    <Label htmlFor="risk-check-2">Am I prepared to handle every customer service complaint (via email/social media) personally? (3-5 hours/week)</Label>
-                  </div>
-                  <Checkbox id="risk-check-2" disabled={!isFormEnabled} onCheckedChange={(checked) => handleCheckboxChange("risk-check-2", checked as boolean)} />
-                </div>
-                <div className="flex items-center justify-between p-3 rounded-md border">
-                  <div>
-                    <Label htmlFor="risk-check-3">Can I commit 2 hours every Sunday to managing my books, metrics, and budgeting? (2 hours/week)</Label>
-                  </div>
-                  <Checkbox id="risk-check-3" disabled={!isFormEnabled} onCheckedChange={(checked) => handleCheckboxChange("risk-check-3", checked as boolean)} />
-                </div>
-                <div className="flex items-center justify-between p-3 rounded-md border">
-                  <div>
-                    <Label htmlFor="risk-check-4">Do I accept that I will likely take $0 salary for the first 6 months to a year?</Label>
-                  </div>
-                  <Checkbox id="risk-check-4" disabled={!isFormEnabled} onCheckedChange={(checked) => handleCheckboxChange("risk-check-4", checked as boolean)} />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
           <div className="space-y-8">
             <Card>
                 <CardContent className="p-6 space-y-4">
@@ -800,3 +733,5 @@ export function FounderWorkbook() {
     </>
   );
 }
+
+    
