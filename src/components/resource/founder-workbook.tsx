@@ -758,7 +758,7 @@ export function FounderWorkbook() {
                                     </div>
                                     <div>
                                         <Label htmlFor="pivotStrategy">The Pivot Strategy: If the current product/marketing fails, what is the single most viable alternative?</Label>
-                                        <Input id="pivotStrategy" placeholder="e.g., Change price point, target different customer" disabled={!isFopmEnabled} onChange={handleInputChange}/>
+                                        <Input id="pivotStrategy" placeholder="e.g., Change price point, target different customer" disabled={!isFormEnabled} onChange={handleInputChange}/>
                                     </div>
                                     <div>
                                         <Label htmlFor="gracefulExit">The Graceful Exit: If the business must close, what is the clear, legal plan for settling debts?</Label>
