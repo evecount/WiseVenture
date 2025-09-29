@@ -99,15 +99,15 @@ export default function InvestorLandingPage() {
     <div className="flex flex-col min-h-screen bg-background">
       <header className="px-4 lg:px-6 h-16 flex items-center border-b">
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
-          <AreaChart className="h-6 w-6" />
-          <span className="ml-2 font-semibold font-headline">{profile?.name ? `${profile.name}'s Dash` : "Investor's Dash"}</span>
+          <Image src="/logos/wiseventure.png" alt="Wise Ventures Logo" width={32} height={32} />
+          <span className="ml-2 font-semibold font-headline">Wise Ventures</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Button asChild variant="ghost">
             <Link href="/dashboard">Enter Dashboard</Link>
           </Button>
            <Button asChild>
-            <Link href="mailto:hello@example.com?subject=Inquiry:%20Get%20Your%20Own%20Investor's%20Dash">Get Your Own</Link>
+            <Link href="mailto:hello@example.com?subject=Inquiry:%20Get%20Your%20Own%20Wise%20Ventures%20Dash">Get Your Own</Link>
           </Button>
         </nav>
       </header>
@@ -172,10 +172,10 @@ export default function InvestorLandingPage() {
                     <p className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">Powering the next generation of startups</p>
                 </div>
                 <div className="mx-auto grid max-w-5xl grid-cols-2 md:grid-cols-4 items-center gap-6 py-8">
-                    <Image src="/logos/minted.png" alt="Minted Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
-                    <Image src="/logos/flothink.png" alt="Flothink Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
-                    <Image src="/logos/leadshuffle.png" alt="LeadShuffle Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
-                    <Image src="/logos/enviroclean.png" alt="EnviroClean Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
+                    <Image src="/logos/minted-logo.png" alt="Minted Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
+                    <Image src="/logos/flothink-logo.png" alt="Flothink Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
+                    <Image src="/logos/leadshuffle-logo.png" alt="LeadShuffle Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="https://picsum.photos/seed/enviro/140/70" alt="EnviroClean Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
                 </div>
             </div>
         </section>
@@ -185,19 +185,19 @@ export default function InvestorLandingPage() {
         <div className="container px-4 md:px-6 text-center">
              <div className="flex flex-col items-center justify-center space-y-4">
                 <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
-                    Get Your Own Investor's Dash
+                    Get Your Own Wise Ventures Dash
                 </h2>
                 <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg">
                    Ready to have your own personalized venture platform? Contact us to get started.
                 </p>
                 <div className="mt-2">
                     <Button asChild>
-                        <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Investor's Dash">Contact Us</Link>
+                        <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Wise Ventures Dash">Contact Us</Link>
                     </Button>
                 </div>
             </div>
             <Separator className="my-6" />
-            <p className="text-xs text-muted-foreground">&copy; 2024 Investor's Dash. All rights reserved.</p>
+            <p className="text-xs text-muted-foreground">&copy; 2024 Wise Ventures. All rights reserved.</p>
         </div>
       </footer>
     </div>

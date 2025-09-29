@@ -1,9 +1,10 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: "Investor's Dashboard",
+  title: "Wise Ventures",
   description: 'A dashboard for angel investors and startup teams to track investments, manage tasks, and visualize performance data.',
 };
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -41,7 +42,7 @@ export function AppSidebar() {
       <SidebarHeader className="group-data-[collapsible=icon]:justify-center">
         <Link href="/dashboard" className="flex items-center gap-2 font-headline text-lg font-semibold">
           <AreaChart className="h-6 w-6 text-primary" />
-          <span className="group-data-[collapsible=icon]:hidden">Investor's Dash</span>
+          <span className="group-data-[collapsible=icon]:hidden">Wise Ventures</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
