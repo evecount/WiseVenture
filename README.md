@@ -1,5 +1,5 @@
 
-# Wise Ventures
+# Investor's Dashboard
 
 This is a Next.js application for angel investors and startup teams to track investments, manage tasks, and visualize performance data.
 

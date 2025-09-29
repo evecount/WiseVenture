@@ -118,7 +118,7 @@ export default function InvestorLandingPage() {
                     The OS for Angel Investors
                 </h1>
                 <p className="max-w-[700px] text-muted-foreground md:text-xl">
-                  A private, decentralized cloud service for the modern angel. I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
+                  A private, decentralized cloud service for the modern angel. Partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                     <Button size="lg" asChild>
@@ -184,19 +184,19 @@ export default function InvestorLandingPage() {
         <div className="container px-4 md:px-6 text-center">
              <div className="flex flex-col items-center justify-center space-y-4">
                 <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
-                    Interested in Your Own Platform?
+                    Ready for your own Investor Dashboard?
                 </h2>
                 <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg">
-                   This entire application can be customized and deployed for your own venture studio or angel portfolio.
+                   This entire application can be customized and deployed for your own venture studio or angel portfolio. Stop managing deals in spreadsheets and start building your legacy.
                 </p>
                 <div className="mt-2">
                     <Button asChild>
-                        <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Platform">Contact Us</Link>
+                        <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Platform">Contact Us to Get Started</Link>
                     </Button>
                 </div>
             </div>
             <Separator className="my-6" />
-            <p className="text-xs text-muted-foreground">&copy; 2024 Wise Ventures. All rights reserved.</p>
+            <p className="text-xs text-muted-foreground">&copy; 2024 Your Company. All rights reserved. Platform by Generative Ventures.</p>
         </div>
       </footer>
     </div>

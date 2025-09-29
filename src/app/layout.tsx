@@ -4,7 +4,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: "Wise Ventures",
+  title: "Investor's Dashboard",
   description: 'A dashboard for angel investors and startup teams to track investments, manage tasks, and visualize performance data.',
 };
 
