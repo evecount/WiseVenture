@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -16,6 +17,7 @@ import { costItems } from "@/lib/data";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 const ACCESS_CODE = "LAUNCH";
 
@@ -86,22 +88,26 @@ export function FounderWorkbook() {
               <CardHeader>
                 <CardTitle className="font-headline flex items-center gap-2"><Key className="h-6 w-6" /> Workbook Locked</CardTitle>
                 <CardDescription>
-                  This workbook is currently in read-only mode. To begin editing, please enter the access code provided by the investor.
+                  This workbook is currently in read-only mode. To begin editing, please enter the access code provided by the investor. If you don't have a code, you can request access.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="w-full sm:w-auto flex-grow">
-                  <Label htmlFor="access-code" className="sr-only">Access Code</Label>
-                  <Input
-                    id="access-code"
-                    type="password"
-                    value={accessCodeInput}
-                    onChange={(e) => setAccessCodeInput(e.target.value)}
-                    placeholder="Enter access code to enable fields"
-                  />
-                  {accessError && <p className="text-destructive text-sm mt-2">{accessError}</p>}
-                </div>
-                <Button onClick={handleAccessCodeSubmit} className="w-full sm:w-auto">Unlock Workbook</Button>
+              <CardContent className="flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-full sm:w-auto flex-grow">
+                    <Label htmlFor="access-code" className="sr-only">Access Code</Label>
+                    <Input
+                        id="access-code"
+                        type="password"
+                        value={accessCodeInput}
+                        onChange={(e) => setAccessCodeInput(e.target.value)}
+                        placeholder="Enter access code"
+                    />
+                     {accessError && <p className="text-destructive text-sm mt-2">{accessError}</p>}
+                  </div>
+                  <Button onClick={handleAccessCodeSubmit} className="w-full sm:w-auto">Unlock Workbook</Button>
+                  <Separator orientation="vertical" className="h-6 hidden sm:block" />
+                   <Button variant="outline" asChild className="w-full sm:w-auto">
+                        <Link href="/investor#contact">Request Access</Link>
+                    </Button>
               </CardContent>
             </Card>
           )}
