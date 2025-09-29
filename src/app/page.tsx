@@ -51,7 +51,7 @@ export default function Home() {
                     <Briefcase className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Are You an Operator?</CardTitle>
                     <CardDescription>
-                      Ready for your next challenge? Browse vetted venture ideas from experienced investors and apply to lead.
+                      Ready for your next challenge? Browse vetted venture ideas from this experienced investor and apply to lead.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
