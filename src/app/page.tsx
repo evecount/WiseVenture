@@ -113,12 +113,12 @@ export default function InvestorLandingPage() {
       <main className="flex-1">
         <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col items-center justify-center space-y-4 text-center lg:text-left lg:items-start">
+            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px] items-center">
+              <div className="flex flex-col justify-center space-y-4 text-center lg:text-left">
                   {isLoading ? (
-                    <Skeleton className="h-32 w-32 rounded-full" />
+                    <Skeleton className="h-32 w-32 rounded-full mx-auto lg:mx-0" />
                   ) : profile?.avatarUrl ? (
-                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center overflow-hidden mx-auto lg:mx-0">
                         <Image
                             src={profile.avatarUrl}
                             alt={profile.name}
@@ -128,16 +128,16 @@ export default function InvestorLandingPage() {
                         />
                     </div>
                   ) : (
-                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center">
+                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center mx-auto lg:mx-0">
                       <span className="text-4xl text-muted-foreground">{profile?.name?.charAt(0) || 'A'}</span>
                     </div>
                   )}
                   <div className="space-y-2">
                     {isLoading ? (
                       <>
-                        <Skeleton className="h-10 w-64" />
-                        <Skeleton className="h-6 w-48" />
-                        <Skeleton className="h-16 w-full max-w-[600px]" />
+                        <Skeleton className="h-10 w-64 mx-auto lg:mx-0" />
+                        <Skeleton className="h-6 w-48 mx-auto lg:mx-0" />
+                        <Skeleton className="h-16 w-full max-w-[600px] mx-auto lg:mx-0" />
                       </>
                     ) : (
                       <>
@@ -145,7 +145,7 @@ export default function InvestorLandingPage() {
                           {profile?.name || 'Your Name'}
                         </h1>
                         <p className="text-primary font-semibold">{profile?.title || 'Angel Investor & Venture Builder'}</p>
-                        <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                        <p className="max-w-[600px] text-muted-foreground md:text-xl mx-auto lg:mx-0">
                           I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
                         </p>
                       </>
@@ -219,7 +219,7 @@ export default function InvestorLandingPage() {
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-16 lg:py-20 bg-muted">
+        <section className="w-full py-12 md:py-16 bg-muted">
             <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
                 <div className="space-y-3">
                 <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-headline">
@@ -232,9 +232,9 @@ export default function InvestorLandingPage() {
             </div>
         </section>
 
-        <section className="w-full py-12 md:py-16 lg:py-20">
+        <section className="w-full py-12 md:py-16">
           <div className="container px-4 md:px-6">
-             <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-2 lg:gap-12">
+             <div className="mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-2 lg:gap-12">
                 <div className="flex flex-col justify-center space-y-4">
                     <div className="space-y-2">
                         <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-semibold">Decentralized Collaboration</div>
@@ -271,4 +271,5 @@ export default function InvestorLandingPage() {
       </footer>
     </div>
   );
-}
+
+    
