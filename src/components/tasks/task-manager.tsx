@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { generateTasksFromPrompt, type GenerateTasksFromPromptOutput } from '@/ai/flows/generate-tasks-from-prompt';
+import { generateTasksFromPrompt } from '@/ai/flows/generate-tasks-from-prompt';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -15,6 +15,9 @@ import { Loader2, Wand2 } from 'lucide-react';
 import { useProject } from '@/context/project-context';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, query, where, getDocs, doc, updateDoc, writeBatch } from 'firebase/firestore';
+import { format, isBefore, isToday, differenceInDays } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   projectDescription: z.string().min(10, 'Please provide a more detailed project description.'),
@@ -56,6 +59,7 @@ export function TaskManager() {
       const q = query(collection(db, 'tasks'), where('opportunityId', '==', selectedProjectId));
       const querySnapshot = await getDocs(q);
       const fetchedTasks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Task));
+      fetchedTasks.sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
       setTasks(fetchedTasks);
     } catch (error) {
       console.error('Error fetching tasks:', error);
@@ -75,7 +79,8 @@ export function TaskManager() {
         const tasksSnapshot = await getDocs(tasksQuery);
         
         if (tasksSnapshot.empty) {
-            return; // No tasks, no progress to update
+            await updateDoc(doc(db, 'opportunities', opportunityId), { progress: 0 });
+            return;
         }
 
         const allTasks = tasksSnapshot.docs.map(doc => doc.data() as Task);
@@ -87,7 +92,6 @@ export function TaskManager() {
 
     } catch (error) {
         console.error("Error updating opportunity progress:", error);
-        // Don't toast this as it's a background process, but log it.
     }
   };
 
@@ -114,8 +118,8 @@ export function TaskManager() {
         });
         await batch.commit();
         toast({ title: 'Success', description: `${result.tasks.length} tasks have been generated and saved.` });
-        await fetchTasks(); // Refresh tasks
-        await updateOpportunityProgress(selectedProjectId); // Update progress after adding tasks
+        await fetchTasks();
+        await updateOpportunityProgress(selectedProjectId);
       }
     } catch (error) {
       console.error('Error generating tasks:', error);
@@ -137,17 +141,34 @@ export function TaskManager() {
     try {
         const taskRef = doc(db, 'tasks', task.id);
         await updateDoc(taskRef, { completed: newCompletedStatus });
-        // After successfully updating the task, update the opportunity's progress
         if (task.opportunityId) {
             await updateOpportunityProgress(task.opportunityId);
         }
     } catch (error) {
-        // Revert UI change on error
         setTasks(tasks);
         console.error('Error updating task:', error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not update task status.' });
     }
   };
+
+  const getTaskStatus = (deadline: string) => {
+    try {
+        const deadlineDate = new Date(deadline);
+        const now = new Date();
+        if (isNaN(deadlineDate.getTime())) return { label: 'Invalid Date', variant: 'outline' as const };
+        
+        if (isBefore(deadlineDate, now) && !isToday(deadlineDate)) {
+            return { label: 'Overdue', variant: 'destructive' as const };
+        }
+        const daysUntil = differenceInDays(deadlineDate, now);
+        if (daysUntil <= 3) {
+            return { label: 'Due Soon', variant: 'default' as const, className: 'bg-yellow-500/80 hover:bg-yellow-500/90' };
+        }
+        return { label: 'On Track', variant: 'secondary' as const };
+    } catch (e) {
+        return { label: 'Invalid Date', variant: 'outline' as const };
+    }
+  }
 
   return (
     <div className="grid gap-8 md:grid-cols-3">
@@ -225,10 +246,13 @@ export function TaskManager() {
                       <TableHead>Task</TableHead>
                       <TableHead>Assignee</TableHead>
                       <TableHead>Deadline</TableHead>
+                      <TableHead>Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {tasks.map((task) => (
+                    {tasks.map((task) => {
+                      const status = getTaskStatus(task.deadline);
+                      return (
                       <TableRow key={task.id} className={task.completed ? 'bg-muted/50' : ''}>
                         <TableCell>
                           <Checkbox checked={task.completed} onCheckedChange={() => toggleTask(task)} id={`task-${task.id}`} />
@@ -237,9 +261,12 @@ export function TaskManager() {
                           <label htmlFor={`task-${task.id}`} className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>{task.taskName}</label>
                         </TableCell>
                         <TableCell className={task.completed ? 'line-through text-muted-foreground' : ''}>{task.assignee}</TableCell>
-                        <TableCell className={task.completed ? 'line-through text-muted-foreground' : ''}>{task.deadline}</TableCell>
+                        <TableCell className={task.completed ? 'line-through text-muted-foreground' : ''}>{format(new Date(task.deadline), 'MMM d, yyyy')}</TableCell>
+                        <TableCell>
+                          {!task.completed && <Badge variant={status.variant} className={cn(status.className)}>{status.label}</Badge>}
+                        </TableCell>
                       </TableRow>
-                    ))}
+                    )})}
                   </TableBody>
                 </Table>
               </div>

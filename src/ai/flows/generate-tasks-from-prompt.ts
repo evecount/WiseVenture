@@ -24,7 +24,7 @@ const GenerateTasksFromPromptOutputSchema = z.object({
     z.object({
       taskName: z.string().describe('The name of the task.'),
       assignee: z.string().describe('Who the task is assigned to.'),
-      deadline: z.string().describe('The deadline for the task.'),
+      deadline: z.string().describe('The deadline for the task in YYYY-MM-DD format.'),
     })
   ),
 });
@@ -44,6 +44,8 @@ const prompt = ai.definePrompt({
   output: { schema: GenerateTasksFromPromptOutputSchema },
   prompt: `You are a project manager. Based on the following project description, please generate a list of tasks with assignees and deadlines.
 
+Ensure all deadlines are in the YYYY-MM-DD format.
+
 Project Description:
 {{{projectDescription}}}`,
 });
@@ -52,7 +54,7 @@ const generateTasksFromPromptFlow = ai.defineFlow(
     {
         name: 'generateTasksFromPromptFlow',
         inputSchema: GenerateTasksFromPromptInputSchema,
-        outputSchema: GenerateTasksFromPromptOutputSchema,
+        outputSchema: GenerateTasksFrom-PromptOutputSchema,
     },
     async (input) => {
         const { output } = await prompt(input);
