@@ -106,7 +106,7 @@ export default function InvestorLandingPage() {
             <Link href="/dashboard">Enter Dashboard</Link>
           </Button>
            <Button asChild>
-            <Link href="mailto:hello@example.com?subject=Inquiry:%20Get%20Your%20Own%20Wise%20Ventures%20Dash">Get Your Own</Link>
+            <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Platform">Get Your Own</Link>
           </Button>
         </nav>
       </header>
@@ -184,14 +184,14 @@ export default function InvestorLandingPage() {
         <div className="container px-4 md:px-6 text-center">
              <div className="flex flex-col items-center justify-center space-y-4">
                 <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
-                    Get Your Own Wise Ventures Dash
+                    Interested in Your Own Platform?
                 </h2>
                 <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg">
-                   Ready to have your own personalized venture platform? Contact us to get started.
+                   This entire application can be customized and deployed for your own venture studio or angel portfolio.
                 </p>
                 <div className="mt-2">
                     <Button asChild>
-                        <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Wise Ventures Dash">Contact Us</Link>
+                        <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Platform">Contact Us</Link>
                     </Button>
                 </div>
             </div>
