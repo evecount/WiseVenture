@@ -166,7 +166,7 @@ export default function InvestorLandingPage() {
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-16 lg:py-20 bg-muted">
+        <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
                     <p className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">Powering the next generation of startups</p>
@@ -204,9 +204,4 @@ export default function InvestorLandingPage() {
       </footer>
     </div>
   );
-
-    
-
-    
-
-    
+}
