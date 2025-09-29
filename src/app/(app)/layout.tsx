@@ -11,7 +11,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const isUserAuthenticated = true; // Simulate authenticated user
 
   if (!isUserAuthenticated) {
-    redirect('/'); // Redirect to landing page if not authenticated
+    redirect('/investor'); // Redirect to landing page if not authenticated
   }
 
   return (
