@@ -1,6 +1,6 @@
 
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -13,10 +13,8 @@ import { analyzeSubmission, type AnalyzeSubmissionOutput } from '@/ai/flows/anal
 import { generateOperatorProfile, type GenerateOperatorProfileOutput } from '@/ai/flows/generate-operator-profile';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '../ui/badge';
-import { addDoc, collection } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-
-const INVESTOR_MANDATE = "I invest in early-stage (pre-seed/seed) B2B SaaS companies in North America with a focus on AI, developer tools, and the future of work. I prefer capital-efficient businesses with a clear path to profitability and a strong technical founder.";
 
 type Opportunity = {
   id: string;
@@ -37,11 +35,36 @@ export function OpportunityGenerator({ onOpportunityCreated }: OpportunityGenera
     const [isLoading, setIsLoading] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<AnalyzeSubmissionOutput | null>(null);
     const [profileResult, setProfileResult] = useState<GenerateOperatorProfileOutput | null>(null);
+    const [investorMandate, setInvestorMandate] = useState('');
     const { toast } = useToast();
+
+    const fetchInvestorMandate = useCallback(async () => {
+        if (!isOpen) return; // Only fetch when dialog is open
+        try {
+            const settingsDoc = await getDoc(doc(db, 'settings', 'user-profile'));
+            if (settingsDoc.exists()) {
+                setInvestorMandate(settingsDoc.data().mandate);
+            } else {
+                 toast({ variant: 'destructive', title: 'Mandate Not Found', description: 'Please set your investment mandate in the Settings page first.' });
+            }
+        } catch (error) {
+            console.error("Error fetching investor mandate:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load investor mandate for analysis.' });
+        }
+    }, [toast, isOpen]);
+
+    useEffect(() => {
+        fetchInvestorMandate();
+    }, [fetchInvestorMandate]);
+
 
     const handleAnalyze = async () => {
         if (!idea.trim() || !companyName.trim()) {
             toast({ variant: 'destructive', title: 'Error', description: 'Please provide a company name and idea description.' });
+            return;
+        }
+         if (!investorMandate) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Investor mandate not found. Please set it in Settings.' });
             return;
         }
         setIsLoading(true);
@@ -50,7 +73,7 @@ export function OpportunityGenerator({ onOpportunityCreated }: OpportunityGenera
 
         try {
             const [analysis, profile] = await Promise.all([
-                analyzeSubmission({ submissionDetails: idea, investorMandate: INVESTOR_MANDATE }),
+                analyzeSubmission({ submissionDetails: idea, investorMandate: investorMandate }),
                 generateOperatorProfile({ projectDescription: idea })
             ]);
             setAnalysisResult(analysis);
@@ -214,7 +237,7 @@ export function OpportunityGenerator({ onOpportunityCreated }: OpportunityGenera
                                 </Button>
                             </>
                         ) : (
-                            <Button onClick={handleAnalyze} disabled={isLoading} className="w-full">
+                            <Button onClick={handleAnalyze} disabled={isLoading || !investorMandate} className="w-full">
                                 {isLoading ? (
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                 ) : (

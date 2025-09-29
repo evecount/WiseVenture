@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, getDocs, Timestamp, doc, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, Timestamp, doc, setDoc, updateDoc, getDoc } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -29,18 +29,15 @@ type AnalysisState = {
     };
 };
 
-// Define the investor mandate here. In a real app, this would come from user settings.
-const INVESTOR_MANDATE = "I invest in early-stage (pre-seed/seed) B2B SaaS companies in North America with a focus on AI, developer tools, and the future of work. I prefer capital-efficient businesses with a clear path to profitability and a strong technical founder.";
-
-
 export default function SubmissionsPage() {
     const [submissions, setSubmissions] = useState<Submission[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [promotingId, setPromotingId] = useState<string | null>(null);
     const [analysisState, setAnalysisState] = useState<AnalysisState>({});
+    const [investorMandate, setInvestorMandate] = useState('');
     const { toast } = useToast();
 
-    const fetchSubmissions = async () => {
+    const fetchSubmissions = useCallback(async () => {
         setIsLoading(true);
         try {
             const querySnapshot = await getDocs(collection(db, "submissions"));
@@ -53,11 +50,24 @@ export default function SubmissionsPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [toast]);
+
+     const fetchInvestorMandate = useCallback(async () => {
+        try {
+            const settingsDoc = await getDoc(doc(db, 'settings', 'user-profile'));
+            if (settingsDoc.exists()) {
+                setInvestorMandate(settingsDoc.data().mandate);
+            }
+        } catch (error) {
+            console.error("Error fetching investor mandate:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load investor mandate for analysis.' });
+        }
+    }, [toast]);
 
     useEffect(() => {
         fetchSubmissions();
-    }, []);
+        fetchInvestorMandate();
+    }, [fetchSubmissions, fetchInvestorMandate]);
 
     const handlePromoteToOpportunity = async (submission: Submission) => {
         setPromotingId(submission.id);
@@ -94,12 +104,17 @@ export default function SubmissionsPage() {
     };
 
     const handleAnalyzeSubmission = async (submission: Submission) => {
+        if (!investorMandate) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Investor mandate not found. Please set it in Settings.' });
+            return;
+        }
+
         setAnalysisState(prev => ({ ...prev, [submission.id]: { isLoading: true } }));
         try {
             const submissionDetails = `Company: ${submission.companyName}. Pitch: ${submission.pitch}. Problem: ${submission.problem}. Customer: ${submission.customer}.`;
             const result = await analyzeSubmission({
                 submissionDetails,
-                investorMandate: INVESTOR_MANDATE
+                investorMandate: investorMandate
             });
             setAnalysisState(prev => ({ ...prev, [submission.id]: { isLoading: false, analysis: result } }));
         } catch (error) {
@@ -188,7 +203,7 @@ export default function SubmissionsPage() {
                                         <div className="flex items-center gap-2 mt-4">
                                              <Button 
                                                 onClick={() => handleAnalyzeSubmission(submission)}
-                                                disabled={analysisState[submission.id]?.isLoading}
+                                                disabled={analysisState[submission.id]?.isLoading || !investorMandate}
                                                 variant="outline"
                                             >
                                                 {analysisState[submission.id]?.isLoading ? (
