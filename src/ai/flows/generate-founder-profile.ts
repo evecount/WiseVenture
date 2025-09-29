@@ -35,7 +35,6 @@ const FounderProfileSchema = z.object({
       .describe('A list of 3 key personality traits that can be inferred from the submission.'),
     profileSummary: z
       .string()
-      _or_
       .describe(
         'A one-paragraph summary of the founder\'s professional profile and potential.'
       ),
