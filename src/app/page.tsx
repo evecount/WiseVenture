@@ -7,9 +7,18 @@ import { AreaChart, Briefcase, Lightbulb, Lock } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, addDoc, collection } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useToast } from '@/hooks/use-toast';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Loader2 } from 'lucide-react';
 
 type UserProfile = {
   name: string;
@@ -18,9 +27,27 @@ type UserProfile = {
   avatarUrl?: string;
 }
 
+const operatorSchema = z.object({
+    name: z.string().min(1, 'Name is required.'),
+    email: z.string().email('Invalid email address.'),
+    phone: z.string().min(1, 'Phone number is required.'),
+    linkedin: z.string().url('Please enter a valid LinkedIn URL.'),
+    pitch: z.string().min(20, 'Please provide a brief pitch (min. 20 characters).')
+});
+
+type OperatorFormValues = z.infer<typeof operatorSchema>;
+
 export default function InvestorLandingPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isOperatorDialogOpen, setIsOperatorDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<OperatorFormValues>({
+    resolver: zodResolver(operatorSchema),
+    defaultValues: { name: '', email: '', phone: '', linkedin: '', pitch: '' }
+  });
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -30,7 +57,6 @@ export default function InvestorLandingPage() {
       if (docSnap.exists()) {
         setProfile(docSnap.data() as UserProfile);
       } else {
-        // Set default profile if none exists
         setProfile({
           name: "Your Name",
           title: "Angel Investor & Venture Builder",
@@ -42,6 +68,31 @@ export default function InvestorLandingPage() {
     };
     fetchProfile();
   }, []);
+
+  const onOperatorSubmit = async (values: OperatorFormValues) => {
+    setIsSubmitting(true);
+    try {
+        await addDoc(collection(db, 'submissions'), {
+            name: values.name,
+            email: values.email,
+            phone: values.phone,
+            linkedin: values.linkedin,
+            pitch: values.pitch,
+            companyName: `${values.name}'s Operator Profile`,
+            submittedAt: new Date(),
+            type: 'operator-pitch'
+        });
+        toast({ title: 'Success', description: 'Your profile has been submitted.' });
+        form.reset();
+        setIsOperatorDialogOpen(false);
+    } catch (error) {
+        console.error('Error submitting operator profile:', error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not submit your profile. Please try again.' });
+    } finally {
+        setIsSubmitting(false);
+    }
+  }
+
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -112,7 +163,7 @@ export default function InvestorLandingPage() {
                   </CardHeader>
                   <CardContent>
                     <Button className="w-full" asChild>
-                      <Link href="/resource">Submit Your Business Plan</Link>
+                      <Link href="/workbook">Submit Your Business Plan</Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -121,13 +172,46 @@ export default function InvestorLandingPage() {
                     <Briefcase className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Are You an Operator?</CardTitle>
                     <CardDescription>
-                      Ready for your next challenge? Browse vetted venture ideas and apply to lead a new project.
+                      Ready for your next challenge? Submit your profile to be considered for pre-vetted venture ideas.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Button className="w-full" asChild>
-                       <Link href="/resource">Submit Your Profile</Link>
-                    </Button>
+                    <Dialog open={isOperatorDialogOpen} onOpenChange={setIsOperatorDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button className="w-full">Submit Your Profile</Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>Submit Operator Profile</DialogTitle>
+                                <DialogDescription>
+                                    Submit your details to be considered for a leading role in a new venture.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <Form {...form}>
+                                <form onSubmit={form.handleSubmit(onOperatorSubmit)} className="space-y-4">
+                                    <FormField control={form.control} name="name" render={({ field }) => (
+                                        <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="email" render={({ field }) => (
+                                        <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                     <FormField control={form.control} name="phone" render={({ field }) => (
+                                        <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="linkedin" render={({ field }) => (
+                                        <FormItem><FormLabel>LinkedIn URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pitch" render={({ field }) => (
+                                        <FormItem><FormLabel>Elevator Pitch</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <Button type="submit" className="w-full" disabled={isSubmitting}>
+                                        {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                        Submit Profile
+                                    </Button>
+                                </form>
+                            </Form>
+                        </DialogContent>
+                    </Dialog>
                   </CardContent>
                 </Card>
               </div>

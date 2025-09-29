@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -69,9 +68,11 @@ export function FounderWorkbook() {
         title: "Submission Successful",
         description: "Your workbook has been submitted to the investor.",
       });
+      // This is a simplified reset. For a real app, you might want a more robust solution.
       setFormData({});
-      // This won't reset the visual file inputs, but the state is cleared.
-      // A full form reset would be more complex.
+      const form = document.getElementById("workbook-form") as HTMLFormElement;
+      if (form) form.reset();
+
     } catch (error) {
       console.error("Error adding document: ", error);
       toast({
@@ -85,7 +86,7 @@ export function FounderWorkbook() {
   };
 
   const handleAccessCodeSubmit = () => {
-    if (accessCodeInput === ACCESS_CODE) {
+    if (accessCodeInput.toUpperCase() === ACCESS_CODE) {
       setIsFormEnabled(true);
       setAccessError("");
     } else {
@@ -210,7 +211,8 @@ export function FounderWorkbook() {
               </CardContent>
             </Card>
           )}
-
+          
+          <form id="workbook-form">
           <Card className="mb-8">
             <CardHeader className="flex flex-row items-start gap-4">
               <Info className="h-8 w-8 text-primary mt-1" />
@@ -784,16 +786,18 @@ export function FounderWorkbook() {
                             <Input id="completedBy" placeholder="Completed by..." className="max-w-xs" disabled={!isFormEnabled} onChange={handleInputChange}/>
                             <Input id="completionDate" type="date" className="max-w-xs" disabled={!isFormEnabled} onChange={handleInputChange}/>
                         </div>
-                        <Button size="lg" onClick={handleSubmit} disabled={!isFormEnabled || isLoading}>
+                        <Button size="lg" type="button" onClick={handleSubmit} disabled={!isFormEnabled || isLoading}>
                             {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</> : "Submit Workbook"}
                         </Button>
                     </div>
 
                 </div>
             </section>
-          </div>
+          </form>
         </div>
       </div>
     </>
   );
 }
+
+    

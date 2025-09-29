@@ -1,9 +1,8 @@
-import { FounderWorkbook } from "@/components/resource/founder-workbook";
 
+// This file is intentionally blank. The content has been moved to /workbook.
+// This preserves the route for now but it can be deleted in the future.
 export default function ResourcePage() {
-  return (
-    <div className="bg-background">
-      <FounderWorkbook />
-    </div>
-  );
+    return null;
 }
+
+    
