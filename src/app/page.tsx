@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AreaChart, Briefcase, Lightbulb } from 'lucide-react';
+import { AreaChart, Briefcase, Lightbulb, Lock } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
@@ -55,7 +55,7 @@ export default function InvestorLandingPage() {
             <Link href="/dashboard">Enter Dashboard</Link>
           </Button>
            <Button asChild>
-            <Link href="/investor">Get Your Own</Link>
+            <Link href="#get-your-own">Get Your Own</Link>
           </Button>
         </nav>
       </header>
@@ -67,13 +67,15 @@ export default function InvestorLandingPage() {
                   {isLoading ? (
                     <Skeleton className="h-32 w-32 rounded-full" />
                   ) : profile?.avatarUrl ? (
-                    <Image
-                      src={profile.avatarUrl}
-                      alt={profile.name}
-                      width={128}
-                      height={128}
-                      className="rounded-full object-cover"
-                    />
+                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+                        <Image
+                            src={profile.avatarUrl}
+                            alt={profile.name}
+                            width={128}
+                            height={128}
+                            className="object-cover h-full w-full"
+                        />
+                    </div>
                   ) : (
                     <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center">
                       <span className="text-4xl text-muted-foreground">{profile?.name?.charAt(0) || 'A'}</span>
@@ -132,23 +134,57 @@ export default function InvestorLandingPage() {
             </div>
           </div>
         </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+            <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
+                <div className="space-y-3">
+                <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-headline">
+                    The OS for Angel Investors
+                </h2>
+                <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                    A private, decentralized cloud service for the modern angel. Stop managing spreadsheets and start mentoring founders.
+                </p>
+                </div>
+            </div>
+        </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6">
+             <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-2 lg:gap-12">
+                <div className="flex flex-col justify-center space-y-4">
+                    <div className="space-y-2">
+                        <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-semibold">Decentralized Collaboration</div>
+                        <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Secure Founder Portals. Zero Overhead.</h2>
+                        <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                            Generate unique, secure links for each founder. They get a private portal to update task progress, and you get real-time updates on your dashboard. No logins to manage. No complex permissions. Just seamless, secure collaboration.
+                        </p>
+                    </div>
+                </div>
+                <div className="flex items-center justify-center">
+                    <Card className="p-8 bg-background shadow-lg">
+                        <Lock className="h-24 w-24 text-primary" />
+                    </Card>
+                </div>
+            </div>
+          </div>
+        </section>
       </main>
-      <footer className="bg-muted py-12">
+      <footer id="get-your-own" className="bg-muted py-12">
         <div className="container px-4 md:px-6 text-center">
-            <h2 className="text-2xl font-bold tracking-tighter sm:text-4xl font-headline">
-                A New Venture Model
+            <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
+                Get Your Own Investor's Dash
             </h2>
             <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg mt-2">
-                A dedicated platform for a single angel investor to launch their own ventures and partner with exceptional founders and operators.
+               Ready to have your own personalized venture platform? Contact us to get started.
             </p>
             <div className="mt-8">
-                <Button variant="link" asChild>
-                    <Link href="/investor">Get Your Own Investor's Dash</Link>
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2">&copy; 2024 Investor's Dash. All rights reserved.</p>
+                <Button>Contact Us</Button>
+                <p className="text-xs text-muted-foreground mt-4">&copy; 2024 Investor's Dash. All rights reserved.</p>
             </div>
         </div>
       </footer>
     </div>
   );
 }
+
+    
