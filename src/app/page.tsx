@@ -89,7 +89,10 @@ export default function InvestorLandingPage() {
                 A dedicated platform for a single angel investor to launch their own ventures and partner with exceptional founders and operators.
             </p>
             <div className="mt-8">
-                <p className="text-xs text-muted-foreground">&copy; 2024 Investor's Dash. All rights reserved.</p>
+                <Button variant="link" asChild>
+                    <Link href="/investor">Get Your Own Investor's Dash</Link>
+                </Button>
+                <p className="text-xs text-muted-foreground mt-2">&copy; 2024 Investor's Dash. All rights reserved.</p>
             </div>
         </div>
       </footer>
