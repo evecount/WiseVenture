@@ -6,7 +6,7 @@ export default function MeetingsPage() {
             <header className="mb-8">
                 <h1 className="text-3xl font-bold font-headline">Meeting Scheduler</h1>
                 <p className="text-muted-foreground">
-                    Manage your meetings for your venture opportunities.
+                    Schedule and manage meetings with your venture founders.
                 </p>
             </header>
             <MeetingScheduler />
