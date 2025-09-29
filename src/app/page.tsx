@@ -253,7 +253,7 @@ export default function InvestorLandingPage() {
           </div>
         </section>
       </main>
-      <footer id="get-your-own" className="bg-muted py-12">
+      <footer className="bg-muted py-12">
         <div className="container px-4 md:px-6 text-center">
             <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
                 Get Your Own Investor's Dash
