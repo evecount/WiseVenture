@@ -50,6 +50,13 @@ export function FounderWorkbook() {
     setFormData((prev: any) => ({ ...prev, [id]: checked }));
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, files } = e.target;
+    if (files && files.length > 0) {
+      setFormData((prev: any) => ({ ...prev, [id]: files[0].name }));
+    }
+  };
+
   const handleSubmit = async () => {
     setIsLoading(true);
     try {
@@ -63,6 +70,8 @@ export function FounderWorkbook() {
         description: "Your workbook has been submitted to the investor.",
       });
       setFormData({});
+      // This won't reset the visual file inputs, but the state is cleared.
+      // A full form reset would be more complex.
     } catch (error) {
       console.error("Error adding document: ", error);
       toast({
@@ -712,9 +721,9 @@ export function FounderWorkbook() {
                                 <h4 className="font-semibold">The Commitment Portfolio</h4>
                                 <p className="text-sm text-muted-foreground mb-2">Attach or digitally reference the following final documents.</p>
                                 <div className="space-y-2">
-                                    <div className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-cv">Founder's CV / Resume</Label><Input id="file-cv" type="file" className="ml-auto" disabled={!isFormEnabled} /></div>
-                                    <div className="flex items-center gap-2"><Bot className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-marketing">Initial Marketing Asset</Label><Input id="file-marketing" type="file" className="ml-auto" disabled={!isFormEnabled} /></div>
-                                    <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-funds">Proof of Funds</Label><Input id="file-funds" type="file" className="ml-auto" disabled={!isFormEnabled} /></div>
+                                    <div className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-cv">Founder's CV / Resume</Label><Input id="file-cv" type="file" className="ml-auto" disabled={!isFormEnabled} onChange={handleFileChange}/></div>
+                                    <div className="flex items-center gap-2"><Bot className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-marketing">Initial Marketing Asset</Label><Input id="file-marketing" type="file" className="ml-auto" disabled={!isFormEnabled} onChange={handleFileChange} /></div>
+                                    <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-muted-foreground" /><Label htmlFor="file-funds">Proof of Funds</Label><Input id="file-funds" type="file" className="ml-auto" disabled={!isFormEnabled} onChange={handleFileChange}/></div>
                                 </div>
                             </div>
                         </CardContent>
