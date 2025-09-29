@@ -634,7 +634,7 @@ export function FounderWorkbook() {
                     </Card>
 
                     <div className="text-center space-y-4">
-                        <p className="font-bold font-headline text-lg">Congratulations. You are now ready. Your story is written, your systems are defined, and your risks are managed. Now, go and launch with confidence.</p>
+                        <p className="font-bold font-headline text-lg">Congratulations. Your plan is complete. You have defined your strategy, systems, and risks. You are now ready to discuss funding with the investor.</p>
                         <div className="flex justify-center items-center gap-4">
                             <Input id="completedBy" placeholder="Completed by..." className="max-w-xs" onChange={handleInputChange}/>
                             <Input id="completionDate" type="date" className="max-w-xs" onChange={handleInputChange}/>
