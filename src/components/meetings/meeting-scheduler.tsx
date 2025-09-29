@@ -256,8 +256,8 @@ export function MeetingScheduler() {
       <div className="md:col-span-2">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Scheduled Meetings</CardTitle>
-            <CardDescription>A list of your upcoming and past meetings.</CardDescription>
+            <CardTitle className="font-headline">Suggested Updates</CardTitle>
+            <CardDescription>A list of your upcoming suggested and confirmed past meetings.</CardDescription>
           </CardHeader>
           <CardContent>
             {isFetching ? (
@@ -367,5 +367,3 @@ export function MeetingScheduler() {
     </>
   );
 }
-
-    
