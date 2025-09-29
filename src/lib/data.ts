@@ -1,5 +1,6 @@
 
 
+
 export type Investment = {
   id: string;
   companyName: string;
@@ -28,9 +29,9 @@ export const getInvestmentMixData = () => [
 ];
 
 export const getRecentActivities = () => [
-    { name: 'Alex Johnson', description: 'updated task "Develop new feature"', time: '5m ago' },
+    { name: 'Founder A', description: 'updated task "Develop new feature"', time: '5m ago' },
     { name: 'Innovate Inc.', description: 'uploaded "Q2 Financials"', time: '30m ago' },
-    { name: 'Samantha Lee', description: 'scheduled meeting "Project Sync"', time: '1h ago' },
+    { name: 'Operator B', description: 'scheduled meeting "Project Sync"', time: '1h ago' },
     { name: 'QuantumLeap', description: 'reached a new milestone', time: '3h ago' },
 ];
 

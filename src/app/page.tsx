@@ -1,13 +1,39 @@
+
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AreaChart, Briefcase, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
+import { useProject } from '@/context/project-context';
+import { useState, useEffect } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 const userAvatar = placeholderData.placeholderImages.find(p => p.id === 'user-avatar');
 
+type UserProfile = {
+  name: string;
+  title: string;
+  mandate: string;
+}
+
 export default function InvestorLandingPage() {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const docRef = doc(db, "settings", "user-profile");
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        setProfile(docSnap.data() as UserProfile);
+      }
+    };
+    fetchProfile();
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center border-b">
@@ -41,9 +67,9 @@ export default function InvestorLandingPage() {
                   )}
                   <div className="space-y-2">
                     <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                      Alex Reed
+                      {profile?.name || 'Your Name'}
                     </h1>
-                    <p className="text-primary font-semibold">Angel Investor & Venture Builder</p>
+                    <p className="text-primary font-semibold">{profile?.title || 'Angel Investor & Venture Builder'}</p>
                     <p className="max-w-[600px] text-muted-foreground md:text-xl">
                       I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
                     </p>
@@ -55,12 +81,12 @@ export default function InvestorLandingPage() {
                     <Lightbulb className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Have a Business Idea?</CardTitle>
                     <CardDescription>
-                      You're looking for an angel investor. Connect with Alex Reed to build and scale your next big venture.
+                      You're looking for an angel investor. Connect with me to build and scale your next big venture.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button className="w-full" asChild>
-                      <Link href="#">Learn about my Mandate</Link>
+                      <Link href="/resource">Learn about my Mandate</Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -69,12 +95,12 @@ export default function InvestorLandingPage() {
                     <Briefcase className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Are You an Operator?</CardTitle>
                     <CardDescription>
-                      Ready for your next challenge? Browse vetted venture ideas from Alex Reed, an experienced investor, and apply to lead.
+                      Ready for your next challenge? Browse vetted venture ideas and apply to lead a new project.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button className="w-full" asChild>
-                       <Link href="#">Submit Your Profile</Link>
+                       <Link href="/resource">Submit Your Profile</Link>
                     </Button>
                   </CardContent>
                 </Card>

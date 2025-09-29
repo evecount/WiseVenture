@@ -49,9 +49,9 @@ export function SettingsForm() {
         } else {
             // Set some default values if the document doesn't exist yet
             form.reset({
-                name: "Alex Reed",
-                title: "Angel Investor & Venture Builder",
-                mandate: "I invest in early-stage (pre-seed/seed) B2B SaaS companies in North America with a focus on AI, developer tools, and the future of work. I prefer capital-efficient businesses with a clear path to profitability and a strong technical founder."
+                name: "Your Name",
+                title: "Your Title (e.g. Angel Investor)",
+                mandate: "I invest in early-stage (pre-seed/seed) companies in [Your Industry] with a focus on [Your Focus Areas]. I prefer businesses with a clear path to profitability and a strong founding team. My typical check size is between $X and $Y."
             });
         }
       } catch (error) {
@@ -103,7 +103,7 @@ export function SettingsForm() {
                         <FormItem>
                         <FormLabel>Your Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., Alex Reed" {...field} />
+                            <Input placeholder="e.g., Jane Doe" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
