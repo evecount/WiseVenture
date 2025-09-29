@@ -37,12 +37,12 @@ export default function Home() {
                     <Lightbulb className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Have a Business Idea?</CardTitle>
                     <CardDescription>
-                      You've got the vision. Now find a world-class operator to build and scale your next big venture.
+                      You're looking for an angel investor. Connect with this investor to build and scale your next big venture.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button className="w-full" asChild>
-                      <Link href="/dashboard">Find an Operator</Link>
+                      <Link href="#">Learn about the Mandate</Link>
                     </Button>
                   </CardContent>
                 </Card>
