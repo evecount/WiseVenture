@@ -185,12 +185,12 @@ export function MeetingScheduler() {
                                 </FormItem>
                             )}
                         />
-                        <div className="flex gap-4">
+                        <div className="grid grid-cols-2 gap-4">
                             <FormField
                                 control={form.control}
                                 name="date"
                                 render={({ field }) => (
-                                    <FormItem className="flex flex-col flex-1">
+                                    <FormItem className="flex flex-col">
                                     <FormLabel>Date</FormLabel>
                                     <Popover>
                                         <PopoverTrigger asChild>
@@ -213,7 +213,7 @@ export function MeetingScheduler() {
                                 control={form.control}
                                 name="time"
                                 render={({ field }) => (
-                                    <FormItem className="flex-1">
+                                    <FormItem className="flex flex-col">
                                         <FormLabel>Time</FormLabel>
                                         <FormControl><Input type="time" {...field} /></FormControl>
                                         <FormMessage />
