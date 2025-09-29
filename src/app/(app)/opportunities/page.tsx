@@ -13,7 +13,11 @@ import { getOpportunities } from "@/lib/data"
 
 const opportunities = getOpportunities();
 
-export default function OpportunitiesPage() {
+export default async function OpportunitiesPage() {
+
+  // TODO: Replace with a real Firestore query
+  const opportunities = getOpportunities();
+
   return (
     <div className="flex flex-col gap-8">
        <div>
