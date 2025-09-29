@@ -16,8 +16,11 @@ export default function InvestorLandingPage() {
           <span className="ml-2 font-semibold font-headline">Investor's Dash</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Button asChild variant="default">
+          <Button asChild variant="ghost">
             <Link href="/dashboard">Enter Dashboard</Link>
+          </Button>
+           <Button asChild>
+            <Link href="/investor">Get Your Own</Link>
           </Button>
         </nav>
       </header>
@@ -52,7 +55,7 @@ export default function InvestorLandingPage() {
                     <Lightbulb className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Have a Business Idea?</CardTitle>
                     <CardDescription>
-                      You're looking for an angel investor. Connect with me to build and scale your next big venture.
+                      You're looking for an angel investor. Connect with Alex Reed to build and scale your next big venture.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -66,7 +69,7 @@ export default function InvestorLandingPage() {
                     <Briefcase className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Are You an Operator?</CardTitle>
                     <CardDescription>
-                      Ready for your next challenge? Browse my vetted venture ideas and apply to lead.
+                      Ready for your next challenge? Browse vetted venture ideas from Alex Reed, an experienced investor, and apply to lead.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
