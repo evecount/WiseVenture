@@ -19,6 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 type UserProfile = {
   name: string;
@@ -95,7 +96,7 @@ export default function InvestorLandingPage() {
 
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
       <header className="px-4 lg:px-6 h-16 flex items-center border-b">
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
           <AreaChart className="h-6 w-6" />
@@ -111,74 +112,22 @@ export default function InvestorLandingPage() {
         </nav>
       </header>
       <main className="flex-1">
-        <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
-          <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px] items-center">
-              <div className="flex flex-col justify-center space-y-4 text-center lg:text-left">
-                  {isLoading ? (
-                    <Skeleton className="h-32 w-32 rounded-full mx-auto lg:mx-0" />
-                  ) : profile?.avatarUrl ? (
-                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center overflow-hidden mx-auto lg:mx-0">
-                        <Image
-                            src={profile.avatarUrl}
-                            alt={profile.name}
-                            width={128}
-                            height={128}
-                            className="object-cover h-full w-full"
-                        />
-                    </div>
-                  ) : (
-                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center mx-auto lg:mx-0">
-                      <span className="text-4xl text-muted-foreground">{profile?.name?.charAt(0) || 'A'}</span>
-                    </div>
-                  )}
-                  <div className="space-y-2">
-                    {isLoading ? (
-                      <>
-                        <Skeleton className="h-10 w-64 mx-auto lg:mx-0" />
-                        <Skeleton className="h-6 w-48 mx-auto lg:mx-0" />
-                        <Skeleton className="h-16 w-full max-w-[600px] mx-auto lg:mx-0" />
-                      </>
-                    ) : (
-                      <>
-                        <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                          {profile?.name || 'Your Name'}
-                        </h1>
-                        <p className="text-primary font-semibold">{profile?.title || 'Angel Investor & Venture Builder'}</p>
-                        <p className="max-w-[600px] text-muted-foreground md:text-xl mx-auto lg:mx-0">
-                          I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
-                        </p>
-                      </>
-                    )}
-                  </div>
-              </div>
-              <div className="flex flex-col gap-4">
-                <Card>
-                  <CardHeader>
-                    <Lightbulb className="h-8 w-8 text-primary mb-2" />
-                    <CardTitle className="font-headline">Have a Business Idea?</CardTitle>
-                    <CardDescription>
-                      You're looking for an angel investor. Connect with me to build and scale your next big venture.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button className="w-full" asChild>
-                      <Link href="/workbook">Submit Your Business Plan</Link>
+        <section className="w-full py-20 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6 text-center">
+            <div className="flex flex-col items-center space-y-6">
+                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline">
+                    The OS for Angel Investors
+                </h1>
+                <p className="max-w-[700px] text-muted-foreground md:text-xl">
+                  A private, decentralized cloud service for the modern angel. I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4">
+                    <Button size="lg" asChild>
+                      <Link href="/workbook">I'm a Founder with an Idea</Link>
                     </Button>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <Briefcase className="h-8 w-8 text-primary mb-2" />
-                    <CardTitle className="font-headline">Are You an Operator?</CardTitle>
-                    <CardDescription>
-                      Ready for your next challenge? Submit your profile to be considered for pre-vetted venture ideas.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
                     <Dialog open={isOperatorDialogOpen} onOpenChange={setIsOperatorDialogOpen}>
                         <DialogTrigger asChild>
-                            <Button className="w-full">Submit Your Profile</Button>
+                           <Button size="lg" variant="secondary">I'm an Operator Looking for a Role</Button>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[425px]">
                             <DialogHeader>
@@ -212,64 +161,52 @@ export default function InvestorLandingPage() {
                             </Form>
                         </DialogContent>
                     </Dialog>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full py-12 md:py-16 bg-muted">
-            <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
-                <div className="space-y-3">
-                <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-headline">
-                    The OS for Angel Investors
-                </h2>
-                <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                    A private, decentralized cloud service for the modern angel. Stop managing spreadsheets and start mentoring founders.
-                </p>
-                </div>
-            </div>
-        </section>
-
-        <section className="w-full py-12 md:py-16">
-          <div className="container px-4 md:px-6">
-             <div className="mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-2 lg:gap-12">
-                <div className="flex flex-col justify-center space-y-4">
-                    <div className="space-y-2">
-                        <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-semibold">Decentralized Collaboration</div>
-                        <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Secure Founder Portals. Zero Overhead.</h2>
-                        <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                            Generate unique, secure links for each founder. They get a private portal to update task progress, and you get real-time updates on your dashboard. No logins to manage. No complex permissions. Just seamless, secure collaboration.
-                        </p>
-                    </div>
-                </div>
-                <div className="flex items-center justify-center">
-                    <Card className="p-8 bg-background shadow-lg">
-                        <Lock className="h-24 w-24 text-primary" />
-                    </Card>
                 </div>
             </div>
           </div>
         </section>
+
+        <section className="w-full py-12 md:py-16 lg:py-20 bg-muted">
+            <div className="container px-4 md:px-6">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <p className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">Powering the next generation of startups</p>
+                </div>
+                <div className="mx-auto grid max-w-5xl grid-cols-2 items-center gap-6 py-8 sm:grid-cols-3 md:grid-cols-6">
+                    <Image src="https://picsum.photos/seed/1/140/70" alt="Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="https://picsum.photos/seed/2/140/70" alt="Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="https://picsum.photos/seed/3/140/70" alt="Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="https://picsum.photos/seed/4/140/70" alt="Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="https://picsum.photos/seed/5/140/70" alt="Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="https://picsum.photos/seed/6/140/70" alt="Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                </div>
+            </div>
+        </section>
+
       </main>
-      <footer className="bg-muted py-8">
+      <footer className="bg-background py-8 border-t">
         <div className="container px-4 md:px-6 text-center">
-            <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
-                Get Your Own Investor's Dash
-            </h2>
-            <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg mt-2">
-               Ready to have your own personalized venture platform? Contact us to get started.
-            </p>
-            <div className="mt-6">
-                <Button asChild>
-                    <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Investor's Dash">Contact Us</Link>
-                </Button>
-                <p className="text-xs text-muted-foreground mt-4">&copy; 2024 Investor's Dash. All rights reserved.</p>
+             <div className="flex flex-col items-center justify-center space-y-4">
+                <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
+                    Get Your Own Investor's Dash
+                </h2>
+                <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg">
+                   Ready to have your own personalized venture platform? Contact us to get started.
+                </p>
+                <div className="mt-2">
+                    <Button asChild>
+                        <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Investor's Dash">Contact Us</Link>
+                    </Button>
+                </div>
             </div>
+            <Separator className="my-6" />
+            <p className="text-xs text-muted-foreground">&copy; 2024 Investor's Dash. All rights reserved.</p>
         </div>
       </footer>
     </div>
   );
+
+    
+
+    
 
     
