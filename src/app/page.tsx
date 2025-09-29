@@ -106,7 +106,7 @@ export default function InvestorLandingPage() {
             <Link href="/dashboard">Enter Dashboard</Link>
           </Button>
            <Button asChild>
-            <Link href="#get-your-own">Get Your Own</Link>
+            <Link href="mailto:hello@example.com?subject=Inquiry:%20Get%20Your%20Own%20Investor's%20Dash">Get Your Own</Link>
           </Button>
         </nav>
       </header>
