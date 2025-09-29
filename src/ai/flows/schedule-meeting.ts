@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent for scheduling meetings and preparing founder alerts.
@@ -12,7 +13,7 @@ import { z } from 'genkit';
 import { addDoc, collection, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
-export const ScheduleMeetingInputSchema = z.object({
+const ScheduleMeetingInputSchema = z.object({
   opportunityId: z.string().describe('The ID of the opportunity the meeting is for.'),
   title: z.string().describe('The title of the meeting.'),
   date: z.date().describe('The date of the meeting.'),
@@ -21,7 +22,7 @@ export const ScheduleMeetingInputSchema = z.object({
 });
 export type ScheduleMeetingInput = z.infer<typeof ScheduleMeetingInputSchema>;
 
-export const ScheduleMeetingOutputSchema = z.object({
+const ScheduleMeetingOutputSchema = z.object({
   meetingId: z.string().describe('The ID of the newly created meeting document.'),
   portalUrl: z.string().optional().describe('The founder portal URL, if it exists.'),
   founderName: z.string().optional().describe("The founder's name, if available."),
