@@ -628,7 +628,7 @@ export function FounderWorkbook() {
                                         <Label htmlFor="gracefulExit">The Graceful Exit: If the business must close, what is the clear, legal plan for settling debts?</Label>
                                         <Input id="gracefulExit" placeholder="Final 3 Steps for Closure" onChange={handleInputChange}/>
                                     </div>
-                                </div>
+                                 </div>
                             </div>
                         </CardContent>
                     </Card>
@@ -652,3 +652,5 @@ export function FounderWorkbook() {
     </>
   );
 }
+
+    
