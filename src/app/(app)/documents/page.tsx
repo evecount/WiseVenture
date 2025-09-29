@@ -1,8 +1,7 @@
+
 import { DocumentProcessor } from "@/components/documents/document-processor";
-import { getDocuments } from "@/lib/data";
 
 export default function DocumentsPage() {
-    const documents = getDocuments();
     return (
         <div>
             <header className="mb-8">
@@ -11,7 +10,9 @@ export default function DocumentsPage() {
                     Upload and analyze your critical venture documents.
                 </p>
             </header>
-            <DocumentProcessor initialDocuments={documents} />
+            <DocumentProcessor />
         </div>
     );
 }
+
+    
