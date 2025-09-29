@@ -174,7 +174,7 @@ export default function InvestorLandingPage() {
                     <Image src="/logos/minted.png" alt="Minted Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
                     <Image src="/logos/flothink.png" alt="Flothink Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
                     <Image src="/logos/leadshuffle.png" alt="LeadShuffle Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
-                    <Image src="/logos/EnviroClean.png" alt="EnviroClean Logo" width={140} height={70} className="aspect-[2/11] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="/logos/EnviroClean.png" alt="EnviroClean Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
                 </div>
             </div>
         </section>
@@ -202,5 +202,3 @@ export default function InvestorLandingPage() {
     </div>
   );
 }
-
-    
