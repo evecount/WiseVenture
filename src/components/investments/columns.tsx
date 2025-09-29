@@ -4,6 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { Investment } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
+import { Progress } from '@/components/ui/progress';
 
 export const columns: ColumnDef<Investment>[] = [
   {
@@ -38,12 +39,16 @@ export const columns: ColumnDef<Investment>[] = [
       return <div className="text-right font-mono">{formatted}</div>;
     },
   },
-  {
-    accessorKey: 'equityStake',
-    header: () => <div className="text-right">Equity</div>,
-    cell: ({ row }) => (
-      <div className="text-right">{row.getValue('equityStake')}%</div>
-    ),
+    {
+    accessorKey: 'progress',
+    header: 'Progress',
+    cell: ({ row }) => {
+      const progress = row.original.progress || 0;
+      return <div className="flex items-center gap-2">
+        <Progress value={progress} className="w-24" />
+        <span className="text-sm text-muted-foreground">{progress}%</span>
+      </div>;
+    },
   },
   {
     accessorKey: 'investmentDate',

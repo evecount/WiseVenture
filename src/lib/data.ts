@@ -7,17 +7,8 @@ export type Investment = {
   amount: number;
   equityStake: number;
   status: 'active' | 'exited' | 'written-off';
+  progress?: number;
 };
-
-// This function is being kept for now as a fallback for the investments page before firestore is connected.
-export const getInvestments = (): Investment[] => [
-  { id: 'INV001', companyName: 'Innovate Inc.', investmentDate: '2023-01-15', amount: 50000, equityStake: 5, status: 'active' },
-  { id: 'INV002', companyName: 'QuantumLeap', investmentDate: '2022-06-20', amount: 100000, equityStake: 10, status: 'active' },
-  { id: 'INV003', companyName: 'Synergy AI', investmentDate: '2021-11-01', amount: 75000, equityStake: 7, status: 'exited' },
-  { id: 'INV004', companyName: 'EcoSolutions', investmentDate: '2023-03-10', amount: 25000, equityStake: 2, status: 'active' },
-  { id: 'INV005', companyName: 'Healthify', investmentDate: '2022-09-05', amount: 60000, equityStake: 8, status: 'written-off' },
-  { id: 'INV006', companyName: 'FutureGadget Labs', investmentDate: '2024-02-28', amount: 120000, equityStake: 12, status: 'active' },
-];
 
 export const getPerformanceData = () => [
   { name: 'Jan', mrr: 2000, users: 150 },
