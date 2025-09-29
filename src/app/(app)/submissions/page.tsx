@@ -72,10 +72,15 @@ export default function SubmissionsPage() {
     const handlePromoteToOpportunity = async (submission: Submission) => {
         setPromotingId(submission.id);
         try {
+            const description = Object.entries(submission)
+                .filter(([key]) => !['id', 'submittedAt', 'status'].includes(key))
+                .map(([key, value]) => `${key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}: ${value}`)
+                .join('\n');
+
             const newOpportunityRef = doc(collection(db, 'opportunities'));
             await setDoc(newOpportunityRef, {
                 name: submission.companyName || 'Untitled Venture',
-                description: `A new venture opportunity from submission: ${submission.id}`,
+                description: description || `A new venture opportunity from submission: ${submission.id}`,
                 progress: 10, // Initial progress
                 status: 'Initial Review',
                 createdAt: new Date(),
