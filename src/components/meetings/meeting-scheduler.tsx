@@ -7,56 +7,73 @@ import { Calendar as CalendarIcon, User } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { getMeetings, getOpportunities } from '@/lib/data';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Label } from '@/components/ui/label';
+import { useProject } from '@/context/project-context';
+import { db } from '@/lib/firebase';
+import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
-const allMeetings = getMeetings();
-const opportunities = getOpportunities();
+type Meeting = {
+    id: string;
+    opportunityId: string;
+    title: string;
+    date: Date;
+    time: string;
+    with: string[];
+};
 
 export function MeetingScheduler() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
-  const [selectedOpportunityId, setSelectedOpportunityId] = React.useState<string | null>(null);
+  const [meetings, setMeetings] = React.useState<Meeting[]>([]);
+  const [isFetching, setIsFetching] = React.useState(true);
+  const { selectedProjectId, selectedProject } = useProject();
+  const { toast } = useToast();
 
-  const filteredMeetings = allMeetings.filter(meeting => 
-    !selectedOpportunityId || meeting.opportunityId === selectedOpportunityId
-  );
+  React.useEffect(() => {
+    const fetchMeetings = async () => {
+        setIsFetching(true);
+        try {
+            const meetingsQuery = selectedProjectId && selectedProjectId !== 'all' 
+                ? query(collection(db, "meetings"), where('opportunityId', '==', selectedProjectId))
+                : collection(db, "meetings");
 
-  const meetingsOnSelectedDate = filteredMeetings.filter(
+            const querySnapshot = await getDocs(meetingsQuery);
+            const meetingsData = querySnapshot.docs.map(doc => {
+                const data = doc.data();
+                return {
+                    id: doc.id,
+                    ...data,
+                    date: (data.date as Timestamp).toDate()
+                } as Meeting;
+            });
+            setMeetings(meetingsData);
+        } catch (error) {
+            console.error("Error fetching meetings:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load meetings.' });
+        } finally {
+            setIsFetching(false);
+        }
+    };
+    fetchMeetings();
+  }, [selectedProjectId, toast]);
+
+  const meetingsOnSelectedDate = meetings.filter(
     (meeting) =>
       date &&
       format(meeting.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
   );
-  
-  const selectedOpportunityName = opportunities.find(o => o.id === selectedOpportunityId)?.name || 'All Projects';
 
   return (
     <div className="grid gap-8 md:grid-cols-3">
       <div className="md:col-span-1 space-y-8">
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline">Filter & Schedule</CardTitle>
-                <CardDescription>Select an opportunity and date.</CardDescription>
+                <CardTitle className="font-headline">Select a Date</CardTitle>
+                <CardDescription>View meetings for the selected day.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="opportunity-select">Opportunity</Label>
-                  <Select onValueChange={(value) => setSelectedOpportunityId(value === 'all' ? null : value)}>
-                    <SelectTrigger id="opportunity-select">
-                      <SelectValue placeholder="Select an opportunity" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Opportunities</SelectItem>
-                      {opportunities.map((opp) => (
-                        <SelectItem key={opp.id} value={opp.id}>
-                          {opp.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+            <CardContent>
                 <div className="flex justify-center">
                     <Calendar
                         mode="single"
@@ -64,7 +81,7 @@ export function MeetingScheduler() {
                         onSelect={setDate}
                         className="rounded-md border"
                         modifiers={{
-                            hasMeeting: filteredMeetings.map(m => m.date)
+                            hasMeeting: meetings.map(m => m.date)
                         }}
                         modifiersStyles={{
                             hasMeeting: {
@@ -82,11 +99,15 @@ export function MeetingScheduler() {
         <Card>
           <CardHeader>
             <CardTitle className="font-headline">
-              Meetings for {selectedOpportunityName} on {date ? format(date, 'PPP') : '...'}
+              Meetings for {selectedProject?.name || 'All Projects'} on {date ? format(date, 'PPP') : '...'}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {meetingsOnSelectedDate.length > 0 ? (
+            {isFetching ? (
+                <div className="flex justify-center items-center h-48">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+            ) : meetingsOnSelectedDate.length > 0 ? (
               <div className="space-y-4">
                 {meetingsOnSelectedDate.map((meeting) => (
                   <div key={meeting.id} className="flex items-center space-x-4 rounded-md border p-4">
