@@ -3,8 +3,8 @@
     {
       "id": "user-avatar",
       "description": "User avatar",
-      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb258ZW58MHx8fHwxNzU5MDY3NjcyfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "person"
+      "imageUrl": "https://images.unsplash.com/photo-1513151233558-d860c5398176?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzMHx8YWJzdHJhY3R8ZW58MHx8fHwxNzU5MDgwODU3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract pattern"
     },
     {
       "id": "company-logo-1",
@@ -39,7 +39,7 @@
     {
       "id": "company-logo-6",
       "description": "Company Logo 6",
-      "imageUrl": "https://images.unsplash.com/photo-1563694983011-6f4d90358083?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxsb2dvfGVufDB8fHx8MTc1OTA2NjIxOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1563694983011-6f4d90358083?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxsb2dvfGVufDB8fHx8MTc1OTA2NjIxOXww&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "logo"
     }
   ]
