@@ -1,4 +1,5 @@
 
+
 export type Investment = {
   id: string;
   companyName: string;
@@ -77,4 +78,48 @@ export const getOpportunities = () => [
         progress: 90,
         status: "Pre-Launch",
     }
+];
+
+export const costItems = [
+  {
+    category: "1. Foundational & Legal Costs",
+    items: [
+      { item: "Business Registration/Licensing Fees", description: "Annual or recurring fees, amortized monthly (e.g., $1200/year → $100/month)." },
+      { item: "Professional Services", description: "Bookkeeping, legal retainer, or initial consultation fees." },
+      { item: "Insurance", description: "Basic liability insurance (if applicable for physical products or services)." }
+    ]
+  },
+  {
+    category: "2. Technology & Software Costs",
+    items: [
+      { item: "Website Hosting & Platform", description: "Shopify, Squarespace, or dedicated hosting fees." },
+      { item: "Email Marketing Service", description: "Mailchimp, Klaviyo, or similar subscription." },
+      { item: "Accounting Software", description: "QuickBooks, Xero, or similar subscription." },
+      { item: "Domain Renewal & Professional Email", description: "Annual costs amortized monthly." },
+      { item: "Security/Backups", description: "Cloud storage (Google Drive, Dropbox Business) or VPN." }
+    ]
+  },
+  {
+    category: "3. Marketing & Sales Costs",
+    items: [
+      { item: "Paid Advertising", description: "Social media ads (Instagram/YouTube), Google Ads, etc. (Start small!)" },
+      { item: "Content Creation Tools", description: "Stock photography, music licensing, or premium video editing software." },
+      { item: "CRM (Customer Management)", description: "Subscription to manage leads and customer history." }
+    ]
+  },
+  {
+    category: "4. Operational & Fulfillment Costs",
+    items: [
+      { item: "Utilities/Office Space", description: "Rent, electricity, internet (if dedicated home office, include a percentage)." },
+      { item: "Packaging & Shipping Supplies", description: "Boxes, tape, labels, and thermal printer consumables." },
+      { item: "Payment Processing Fees", description: "Estimated percentage of expected revenue (e.g., Stripe/PayPal fees)." },
+      { item: "Shipping Carrier Costs", description: "Estimate of money spent out-of-pocket on postage before charging the customer." }
+    ]
+  },
+  {
+    category: "The Non-Negotiable Cost",
+    items: [
+      { item: "Founder Salary / Stipend", description: "The minimum amount the founder must withdraw to cover personal living expenses. (Crucial for sustainability.)" }
+    ]
+  }
 ];
