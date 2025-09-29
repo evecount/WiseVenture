@@ -56,22 +56,6 @@ export default function InvestorHomePage() {
                     </Card>
                 </div>
             </div>
-            <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-2 lg:gap-12">
-                 <div className="flex items-center justify-center">
-                    <Card className="p-8 bg-background">
-                        <Briefcase className="h-24 w-24 text-primary" />
-                    </Card>
-                </div>
-                <div className="flex flex-col justify-center space-y-4">
-                    <div className="space-y-2">
-                        <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-semibold">AI-Powered Efficiency</div>
-                        <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Your Personal AI Analyst</h2>
-                        <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                            Automatically analyze submissions against your investment mandate. Generate ideal operator profiles for your venture ideas. Summarize pitch decks and financials in seconds. Spend less time on diligence and more time on decisions.
-                        </p>
-                    </div>
-                </div>
-            </div>
           </div>
         </section>
 
