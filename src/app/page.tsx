@@ -13,7 +13,7 @@ export default function Home() {
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Button asChild variant="default">
-            <Link href="/dashboard">Login</Link>
+            <Link href="/dashboard">Enter Dashboard</Link>
           </Button>
         </nav>
       </header>
@@ -24,10 +24,10 @@ export default function Home() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    Where Great Ideas Meet Great Operators
+                    Your Venture Command Center
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    A platform for angel investors to find the right teams for their ventures, and for founders to find their next big opportunity.
+                    A dedicated dashboard for angel investors to manage their self-funded ventures, from idea to execution.
                   </p>
                 </div>
               </div>
@@ -37,7 +37,7 @@ export default function Home() {
                     <Lightbulb className="h-8 w-8 text-primary mb-2" />
                     <CardTitle className="font-headline">Have a Business Idea?</CardTitle>
                     <CardDescription>
-                      You have the vision and the capital. Find a skilled operator to build and run your next successful startup.
+                      You've got the vision. Now find a world-class operator to build and scale your next big venture.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -49,9 +49,9 @@ export default function Home() {
                 <Card>
                   <CardHeader>
                     <Briefcase className="h-8 w-8 text-primary mb-2" />
-                    <CardTitle className="font-headline">Are You a Founder?</CardTitle>
+                    <CardTitle className="font-headline">Are You an Operator?</CardTitle>
                     <CardDescription>
-                      Looking for your next challenge? Browse vetted business ideas from experienced angel investors and apply to lead a new venture.
+                      Ready for your next challenge? Browse vetted venture ideas from experienced investors and apply to lead.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
