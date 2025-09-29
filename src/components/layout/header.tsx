@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Bell, Search, ChevronsUpDown, Check, Rocket, FileCode } from 'lucide-react';
@@ -126,7 +127,6 @@ export function Header() {
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link href="/settings">Profile</Link></DropdownMenuItem>
             <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem>Logout</DropdownMenuItem>
