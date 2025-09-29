@@ -6,9 +6,9 @@ export default function DocumentsPage() {
     return (
         <div>
             <header className="mb-8">
-                <h1 className="text-3xl font-bold font-headline">Document Collaboration</h1>
+                <h1 className="text-3xl font-bold font-headline">Document Hub</h1>
                 <p className="text-muted-foreground">
-                    Upload, share, and collaborate on essential documents.
+                    Upload and analyze your critical venture documents.
                 </p>
             </header>
             <DocumentProcessor initialDocuments={documents} />

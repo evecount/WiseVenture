@@ -2,4 +2,3 @@ import { config } from 'dotenv';
 config();
 
 import '@/ai/flows/summarize-documents.ts';
-import '@/ai/flows/generate-tasks-from-prompt.ts';
