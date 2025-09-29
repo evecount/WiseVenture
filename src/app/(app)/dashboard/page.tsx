@@ -12,7 +12,7 @@ import { PerformanceChart } from "@/components/dashboard/performance-chart"
 import { InvestmentMixChart } from "@/components/dashboard/investment-mix-chart"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { useState, useEffect } from "react";
-import { collection, getDocs,getCount } from "firebase/firestore";
+import { collection, getDocs, getCountFromServer } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Loader2 } from "lucide-react";
 
@@ -41,8 +41,8 @@ export default function DashboardPage() {
             }
         });
 
-        const opportunitiesSnapshot = await getCount(collection(db, 'opportunities'));
-        const submissionsSnapshot = await getCount(collection(db, 'submissions'));
+        const opportunitiesSnapshot = await getCountFromServer(collection(db, 'opportunities'));
+        const submissionsSnapshot = await getCountFromServer(collection(db, 'submissions'));
 
         setStats(prev => ({
             ...prev,
