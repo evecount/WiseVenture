@@ -9,6 +9,7 @@ import {
   FileText,
   LayoutDashboard,
   ListTodo,
+  Rocket,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -22,6 +23,7 @@ import {
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/investments', label: 'Investments', icon: Briefcase },
+  { href: '/opportunity', label: 'Opportunity', icon: Rocket },
   { href: '/tasks', label: 'Tasks', icon: ListTodo },
   { href: '/documents', label: 'Documents', icon: FileText },
   { href: '/meetings', label: 'Meetings', icon: Calendar },
