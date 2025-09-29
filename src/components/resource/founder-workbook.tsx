@@ -99,7 +99,7 @@ export function FounderWorkbook() {
             <CardHeader>
               <CardTitle className="font-headline text-destructive">Mandatory Audit: The Sweat Equity Threshold</CardTitle>
               <CardDescription>
-                Before you commit, you must pass this test. Startups require enormous personal time, sacrifice, and the emotional resilience to do unglamorous work. If you are not prepared to be the CEO, the packer, the customer service agent, and the bookkeeper, this journey will likely end prematurely.
+                Before you commit, you must pass this test. Startups require enormous personal time, sacrifice, and the emotional resilience to do unglamorous work. If you are not prepared to be the CEO, the lead technician, the customer service agent, and the bookkeeper, this journey will likely end prematurely.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -107,7 +107,7 @@ export function FounderWorkbook() {
                 <h4 className="font-semibold">The Founder's Risk Check</h4>
                 <div className="flex items-center justify-between p-3 rounded-md border">
                   <div>
-                    <Label htmlFor="risk-check-1">Am I willing to do 100% of the fulfillment (packing/shipping) for the first 50 orders myself? (5-10 hours/week)</Label>
+                    <Label htmlFor="risk-check-1">Am I willing to do 100% of the manual work for the first 50 sales/clients (e.g., packing orders, onboarding clients)? (5-10 hours/week)</Label>
                   </div>
                   <Checkbox id="risk-check-1" onCheckedChange={(checked) => handleCheckboxChange("risk-check-1", checked as boolean)} />
                 </div>
@@ -119,7 +119,7 @@ export function FounderWorkbook() {
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-md border">
                   <div>
-                    <Label htmlFor="risk-check-3">Can I commit 2 hours every Sunday to managing my books, inventory, and budgeting? (2 hours/week)</Label>
+                    <Label htmlFor="risk-check-3">Can I commit 2 hours every Sunday to managing my books, metrics, and budgeting? (2 hours/week)</Label>
                   </div>
                   <Checkbox id="risk-check-3" onCheckedChange={(checked) => handleCheckboxChange("risk-check-3", checked as boolean)} />
                 </div>
@@ -142,8 +142,8 @@ export function FounderWorkbook() {
                     </div>
                     <div className="grid md:grid-cols-3 gap-4">
                         <div>
-                            <Label htmlFor="product">We sell</Label>
-                            <Input id="product" placeholder="products/services" onChange={handleInputChange}/>
+                            <Label htmlFor="product">We sell/provide</Label>
+                            <Input id="product" placeholder="products/services/app" onChange={handleInputChange}/>
                         </div>
                         <div>
                             <Label htmlFor="customer">to</Label>
@@ -189,7 +189,7 @@ export function FounderWorkbook() {
                     </div>
                     <div>
                         <Label htmlFor="salesTarget">I will make this money by setting a target of making this number of sales per week</Label>
-                        <Input id="salesTarget" type="number" placeholder="Number of sales" onChange={handleInputChange}/>
+                        <Input id="salesTarget" type="number" placeholder="Number of sales or active users" onChange={handleInputChange}/>
                         <p className="text-sm text-muted-foreground mt-1">within 3 months of me launching my business.</p>
                     </div>
 
@@ -250,19 +250,19 @@ export function FounderWorkbook() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline">Chapter 3: The Runway (The Cash Conversation)</CardTitle>
-                        <CardDescription>Before you buy a single unit of inventory, we must define the rules of money. Your Runway is the most precious resource.</CardDescription>
+                        <CardDescription>Before you commit significant capital, we must define the rules of money. Your Runway is the most precious resource.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
                             <div>
-                                <Label htmlFor="runawayCalculation">The Runaway Calculation: How much money can the business spend (on non-inventory, operational costs) before the first sale?</Label>
+                                <Label htmlFor="runawayCalculation">The Runaway Calculation: How much money can the business spend on non-inventory, operational costs (e.g., rent, software, content, packaging) before the first sale?</Label>
                                 <div className="relative">
                                     <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
                                     <Input id="runawayCalculation" type="number" placeholder="Calculated 3-Month Operating Cost" className="pl-7" onChange={handleInputChange}/>
                                 </div>
                             </div>
                             <div>
-                                <Label htmlFor="inventoryReason">Why are you buying inventory? What market evidence (not hope!) confirms these units will sell within 90 days?</Label>
+                                <Label htmlFor="inventoryReason">For Product businesses: Why are you buying inventory? What market evidence (not hope!) confirms these units will sell within 90 days?</Label>
                                 <Textarea id="inventoryReason" placeholder="Note: Only buy what you need to validate the market, not what you need to flood it." onChange={handleInputChange}/>
                             </div>
                             <Alert>
@@ -277,7 +277,7 @@ export function FounderWorkbook() {
                                 <Lightbulb className="h-4 w-4" />
                                 <AlertTitle>Tip</AlertTitle>
                                 <AlertDescription>
-                                    If you're unsure of your first month's expenses, estimate high! It's safer to overestimate risk than revenue. Validate the market by buying only what you need to make 5 sales. Don’t buy a forest to sell one leaf.
+                                    If you're unsure of your first month's expenses, estimate high! It's safer to overestimate risk than revenue. For product businesses, validate the market by buying only what you need to make ~5 sales. Don’t buy a forest to sell one leaf.
                                 </AlertDescription>
                             </Alert>
                         </div>
@@ -332,12 +332,12 @@ export function FounderWorkbook() {
                     <div>
                       <h4 className="font-semibold text-primary">I. Pricing & Profitability</h4>
                       <div className="mt-2 space-y-4 rounded-md border p-4">
-                        <Label htmlFor="cogs">Cost of Goods Sold (COGS) & Margin: Calculate the true cost of one unit. (Raw Material + Labor/Assembly + Packaging + Shipping to your warehouse).</Label>
-                        <div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="cogs" type="number" placeholder="COGS per Unit" className="pl-7" onChange={handleInputChange}/></div>
-                        <Label htmlFor="breakevenVolume">Breakeven Volume: Your monthly Fixed Operating Costs are $X. How many units must you sell each month to cover only those fixed costs?</Label>
-                        <Input id="breakevenVolume" type="number" placeholder="Units per month" onChange={handleInputChange}/>
-                        <Label htmlFor="retailPriceFormula">Retail Price Formula: Based on your COGS, what is your necessary wholesale price (2x COGS) and retail price (3x COGS)? Define your pricing strategy for high-volume sales.</Label>
-                        <Textarea id="retailPriceFormula" placeholder="Wholesale price, retail price, and pricing strategy..." onChange={handleInputChange}/>
+                        <Label htmlFor="cogs">Cost of Goods/Service Sold (COGS): Calculate the true cost of delivering one unit of value. (e.g., Product: Raw Material + Labor + Packaging. Service/App: Server costs, API fees, support time per user).</Label>
+                        <div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="cogs" type="number" placeholder="Cost per Unit/User" className="pl-7" onChange={handleInputChange}/></div>
+                        <Label htmlFor="breakevenVolume">Breakeven Volume: Your monthly Fixed Operating Costs are $X. How many units/subscriptions must you sell each month to cover only those fixed costs?</Label>
+                        <Input id="breakevenVolume" type="number" placeholder="Units/Subscriptions per month" onChange={handleInputChange}/>
+                        <Label htmlFor="retailPriceFormula">Retail Price Formula: Based on your COGS and desired profit margin, define your pricing strategy. (e.g., Product: 3x COGS, SaaS: 5x cost per user, Service: Hourly Rate x Hours).</Label>
+                        <Textarea id="retailPriceFormula" placeholder="Wholesale price, retail price, subscription tiers, and pricing strategy..." onChange={handleInputChange}/>
                       </div>
                     </div>
                     <div>
@@ -345,7 +345,7 @@ export function FounderWorkbook() {
                       <div className="mt-2 space-y-4 rounded-md border p-4">
                         <Label htmlFor="runway6Month">The 6-Month Runway (Cash Management): Calculate your total Monthly Operating Cost (MOC). How much capital reserve do you need to survive 6 months of zero sales? (MOC x 6)</Label>
                         <div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="runway6Month" type="number" placeholder="Capital Reserve" className="pl-7" onChange={handleInputChange}/></div>
-                        <Label htmlFor="cacJustification">Customer Acquisition Cost (CAC): If you spend $500 on Instagram Ads, and that results in 50 customers, your CAC is $10. Is your profit margin high enough to justify spending this amount to acquire one customer?</Label>
+                        <Label htmlFor="cacJustification">Customer Acquisition Cost (CAC): If you spend $500 on ads and get 50 customers, your CAC is $10. Is your profit margin or customer lifetime value (LTV) high enough to justify this?</Label>
                         <Textarea id="cacJustification" placeholder="Justify your CAC..." onChange={handleInputChange}/>
                       </div>
                     </div>
@@ -354,17 +354,17 @@ export function FounderWorkbook() {
                       <div className="mt-2 space-y-4 rounded-md border p-4">
                         <Label htmlFor="taxDueDate">Sales Tax / VAT Liability: Research the local threshold for registering for Sales Tax or VAT. What is the due date for your first tax filing?</Label>
                         <Input id="taxDueDate" type="date" onChange={handleInputChange}/>
-                        <Label htmlFor="liabilitySentence">Product Liability & Terms: What single sentence in your website's Terms & Conditions limits your liability for misuse of your product? (This is crucial for physical goods.)</Label>
+                        <Label htmlFor="liabilitySentence">Product/Service Liability & Terms: What single sentence in your website's Terms & Conditions limits your liability for misuse of your product or service?</Label>
                         <Textarea id="liabilitySentence" placeholder="Liability limiting sentence..." onChange={handleInputChange}/>
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-primary">IV. Inventory & Logistics</h4>
+                      <h4 className="font-semibold text-primary">IV. Capacity & Logistics</h4>
                       <div className="mt-2 space-y-4 rounded-md border p-4">
-                        <Label htmlFor="moqRisk">Minimum Order Quantity (MOQ) Risk: Your supplier requires an MOQ of 300 units. Based on your realistic sales forecast, how many months will it take you to sell this quantity? (Aim for less than 3 months)</Label>
-                        <Input id="moqRisk" type="number" placeholder="Months to sell MOQ" onChange={handleInputChange}/>
-                        <Label htmlFor="shippingStrategy">Shipping Cost Strategy: Define your shipping pricing strategy: Is shipping Free (cost absorbed into product price), Flat Rate, or Calculated? (Must be finalized before launch).</Label>
-                        <Input id="shippingStrategy" placeholder="Free / Flat Rate / Calculated" onChange={handleInputChange}/>
+                        <Label htmlFor="moqRisk">Scalability Risk: For products, what is your supplier's MOQ? For services/apps, what is your capacity limit (e.g., clients per month, concurrent users) before performance degrades?</Label>
+                        <Input id="moqRisk" type="number" placeholder="MOQ in Units or Max Capacity" onChange={handleInputChange}/>
+                        <Label htmlFor="shippingStrategy">Delivery Strategy: For products, is shipping Free, Flat Rate, or Calculated? For services, what is your client onboarding process?</Label>
+                        <Input id="shippingStrategy" placeholder="Shipping Strategy or Onboarding Process" onChange={handleInputChange}/>
                       </div>
                     </div>
                   </CardContent>
@@ -390,21 +390,21 @@ export function FounderWorkbook() {
                                 </TableBody>
                             </Table>
                             <Separator className="my-6" />
-                            <Label htmlFor="emergencyPlan">The Emergency Plan: If your primary operational system (e.g., your computer, your website) crashed, who is the first person you call, and what is the immediate fallback plan?</Label>
+                            <Label htmlFor="emergencyPlan">The Emergency Plan: If your primary operational system (e.g., your website, key software) crashed, who is the first person you call, and what is the immediate fallback plan?</Label>
                             <Input id="emergencyPlan" placeholder="Emergency Contact/Plan..." onChange={handleInputChange}/>
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardHeader><CardTitle className="font-headline">Sample Process Flow Chart: Order Fulfillment (The Daily Map)</CardTitle><CardDescription>Rewrite the Action Taken column to reflect the specific packaging materials and shipping provider you will use.</CardDescription></CardHeader>
+                        <CardHeader><CardTitle className="font-headline">Sample Process Flow: Customer Onboarding & Delivery</CardTitle><CardDescription>Rewrite the Action Taken column to reflect the specific tools and processes you will use (e.g., packaging materials, shipping provider, onboarding software).</CardDescription></CardHeader>
                         <CardContent>
                             <Table>
                                 <TableHeader><TableRow><TableHead>Step</TableHead><TableHead>Action Taken</TableHead><TableHead>Operational Standard (Goal)</TableHead><TableHead>Responsible</TableHead></TableRow></TableHeader>
                                 <TableBody>
-                                    <TableRow><TableCell>1. Order Received</TableCell><TableCell><Textarea id="flow-order-received" defaultValue="System: Order confirmation email is automatically sent to the customer and the sales spreadsheet/CRM is updated." onChange={handleInputChange}/></TableCell><TableCell>Immediate (within 1 minute)</TableCell><TableCell>Website/CRM Software</TableCell></TableRow>
-                                    <TableRow><TableCell>2. Inventory Check</TableCell><TableCell><Textarea id="flow-inventory-check" defaultValue="Decision: Verify the item is in stock. IF YES → Proceed. IF NO → Immediately send a backorder notification to the customer." onChange={handleInputChange}/></TableCell><TableCell>Within 1 hour of order receipt</TableCell><TableCell>Founder/Warehouse</TableCell></TableRow>
-                                    <TableRow><TableCell>3. Picking & Packing</TableCell><TableCell><Textarea id="flow-picking-packing" defaultValue="The correct item is retrieved, packaged securely with branding, and labeled for shipping." onChange={handleInputChange}/></TableCell><TableCell>Within 1 business day</TableCell><TableCell>Founder/Packer</TableCell></TableRow>
-                                    <TableRow><TableCell>4. Shipping & Tracking</TableCell><TableCell><Textarea id="flow-shipping-tracking" defaultValue="The package is dropped off at the carrier (Post Office/Courier), and the tracking number is uploaded to the order system." onChange={handleInputChange}/></TableCell><TableCell>Within 2 business days</TableCell><TableCell>Founder/Shipping Lead</TableCell></TableRow>
-                                    <TableRow><TableCell>5. Post-Fulfillment Check</TableCell><TableCell><Textarea id="flow-post-fulfillment" defaultValue="System: Automatic email is sent to the customer two days after delivery confirmation, asking for a review or follow-up." onChange={handleInputChange}/></TableCell><TableCell>Automated (via Email Service)</TableCell><TableCell>Email Marketing Software</TableCell></TableRow>
+                                    <TableRow><TableCell>1. Order/Signup Received</TableCell><TableCell><Textarea id="flow-order-received" defaultValue="System: Confirmation email is automatically sent to the customer/user and the sales spreadsheet/CRM is updated." onChange={handleInputChange}/></TableCell><TableCell>Immediate (within 1 minute)</TableCell><TableCell>Website/CRM Software</TableCell></TableRow>
+                                    <TableRow><TableCell>2. Resource Check</TableCell><TableCell><Textarea id="flow-inventory-check" defaultValue="Decision: Verify the item is in stock or service capacity is available. IF YES → Proceed. IF NO → Notify customer of backorder/waitlist." onChange={handleInputChange}/></TableCell><TableCell>Within 1 hour of order</TableCell><TableCell>Founder/System</TableCell></TableRow>
+                                    <TableRow><TableCell>3. Picking/Packing/Provisioning</TableCell><TableCell><Textarea id="flow-picking-packing" defaultValue="Product: Item is packaged securely. Service/App: User account is provisioned, welcome materials prepared." onChange={handleInputChange}/></TableCell><TableCell>Within 1 business day</TableCell><TableCell>Founder/Automated System</TableCell></TableRow>
+                                    <TableRow><TableCell>4. Shipping/Onboarding</TableCell><TableCell><Textarea id="flow-shipping-tracking" defaultValue="Product: Package is shipped, tracking sent. Service/App: Welcome email with login/onboarding steps is sent." onChange={handleInputChange}/></TableCell><TableCell>Within 2 business days</TableCell><TableCell>Founder/Email System</TableCell></TableRow>
+                                    <TableRow><TableCell>5. Post-Delivery/Onboarding Check</TableCell><TableCell><Textarea id="flow-post-fulfillment" defaultValue="System: Automatic email is sent two days after delivery/signup, asking for a review or offering help." onChange={handleInputChange}/></TableCell><TableCell>Automated</TableCell><TableCell>Email Marketing Software</TableCell></TableRow>
                                 </TableBody>
                             </Table>
                         </CardContent>
@@ -467,28 +467,28 @@ export function FounderWorkbook() {
                         <CardHeader><CardTitle className="font-headline">The Micro-Task Checklist</CardTitle><CardDescription>Turn the big milestones into small, non-negotiable actions.</CardDescription></CardHeader>
                         <CardContent className="space-y-6">
                             <div>
-                                <h4 className="font-semibold">The Physical Reality (Sourcing & Inventory)</h4>
+                                <h4 className="font-semibold">The Physical/Digital Reality (Sourcing & Infrastructure)</h4>
                                 <div className="mt-2 space-y-4 rounded-md border p-4">
-                                    <div><Label htmlFor="supplierName">The Supplier Hook: Who makes your product? (Name of manufacturer, artisan, or key supplier.)</Label><Input id="supplierName" placeholder="Supplier Name/Source" onChange={handleInputChange}/></div>
-                                    <div><Label htmlFor="qualityStandard">Quality Check: What is the single non-negotiable quality standard you demand from your supplier?</Label><Input id="qualityStandard" placeholder="My Quality Standard" onChange={handleInputChange}/></div>
+                                    <div><Label htmlFor="supplierName">The Supplier/Technology Hook: Who/what makes your service possible? (e.g., Manufacturer, key software/API, core platform).</Label><Input id="supplierName" placeholder="Supplier Name/Technology Stack" onChange={handleInputChange}/></div>
+                                    <div><Label htmlFor="qualityStandard">Quality Check: What is the single non-negotiable quality standard you demand? (e.g., material grade for products, uptime for apps).</Label><Input id="qualityStandard" placeholder="My Quality Standard" onChange={handleInputChange}/></div>
                                     <div className="grid md:grid-cols-2 gap-4">
-                                        <div><Label htmlFor="moq">Inventory Risk (MOQ): What is the Minimum Order Quantity?</Label><Input id="moq" type="number" placeholder="Supplier MOQ (Units)" onChange={handleInputChange}/></div>
-                                        <div><Label htmlFor="initialOrderCost">Cost of Initial Order</Label><div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="initialOrderCost" type="number" placeholder="Cost" className="pl-7" onChange={handleInputChange}/></div></div>
+                                        <div><Label htmlFor="moq">Capacity Risk: What is the Minimum Order Quantity or user load before costs scale?</Label><Input id="moq" type="number" placeholder="MOQ (Units) or User Limit" onChange={handleInputChange}/></div>
+                                        <div><Label htmlFor="initialOrderCost">Cost of Initial Order/Setup</Label><div className="relative"><span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><Input id="initialOrderCost" type="number" placeholder="Cost" className="pl-7" onChange={handleInputChange}/></div></div>
                                     </div>
-                                    <div><Label htmlFor="defectPlan">Returns/Defects Plan: If 10% of your first order arrives damaged, what is your supplier's guaranteed resolution?</Label><Input id="defectPlan" placeholder="Defect Resolution Plan" onChange={handleInputChange}/></div>
+                                    <div><Label htmlFor="defectPlan">Contingency Plan: If a supplier fails or a key service goes down, what is your guaranteed resolution?</Label><Input id="defectPlan" placeholder="Defect/Outage Resolution Plan" onChange={handleInputChange}/></div>
                                 </div>
                             </div>
 
                             <div>
-                                <h4 className="font-semibold">The Unboxing Experience (Packaging)</h4>
+                                <h4 className="font-semibold">The Customer Experience (Packaging/Onboarding)</h4>
                                 <div className="mt-2 overflow-x-auto">
                                     <Table>
-                                        <TableHeader><TableRow><TableHead>Packaging Element</TableHead><TableHead>Your Decision / Cost per unit</TableHead><TableHead>Why It Matters</TableHead></TableRow></TableHeader>
+                                        <TableHeader><TableRow><TableHead>Element</TableHead><TableHead>Your Decision / Cost per unit/user</TableHead><TableHead>Why It Matters</TableHead></TableRow></TableHeader>
                                         <TableBody>
-                                            <TableRow><TableCell>Primary Packaging</TableCell><TableCell><Input id="packaging-primary" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Must protect the product and represent the brand quality.</TableCell></TableRow>
-                                            <TableRow><TableCell>Internal Branding</TableCell><TableCell><Input id="packaging-branding" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Creates a memorable, shareable "unboxing" moment.</TableCell></TableRow>
-                                            <TableRow><TableCell>Shipping Protection</TableCell><TableCell><Input id="packaging-protection" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Prevents damage claims, saving you money and hassle.</TableCell></TableRow>
-                                            <TableRow><TableCell>Shipping Carrier</TableCell><TableCell><Input id="packaging-carrier" placeholder="Decision & Avg. Cost/Shipment" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Directly impacts your pricing strategy and customer satisfaction.</TableCell></TableRow>
+                                            <TableRow><TableCell>Primary Packaging / Welcome Email</TableCell><TableCell><Input id="packaging-primary" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Protects the product / Sets the first impression for a service.</TableCell></TableRow>
+                                            <TableRow><TableCell>Internal Branding / Onboarding UI</TableCell><TableCell><Input id="packaging-branding" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Creates a memorable moment and drives engagement.</TableCell></TableRow>
+                                            <TableRow><TableCell>Shipping Protection / Support Docs</TableCell><TableCell><Input id="packaging-protection" placeholder="Decision & Cost/Unit" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Prevents damage claims / Reduces support tickets.</TableCell></TableRow>
+                                            <TableRow><TableCell>Shipping Carrier / Key Communication Channel</TableCell><TableCell><Input id="packaging-carrier" placeholder="Decision & Avg. Cost/Shipment" onChange={handleInputChange}/></TableCell><TableCell className="text-sm text-muted-foreground">Impacts customer satisfaction (speed/reliability).</TableCell></TableRow>
                                         </TableBody>
                                     </Table>
                                 </div>
@@ -501,14 +501,14 @@ export function FounderWorkbook() {
                         <CardContent className="space-y-6">
                             <div>
                                 <h4 className="font-bold flex items-center gap-2"><Milestone className="h-5 w-5"/>Milestone 1: MVP Ready & Systems Created</h4>
-                                <p className="text-sm text-muted-foreground mb-2">Goal: The product can be sold, and the business can process an order.</p>
+                                <p className="text-sm text-muted-foreground mb-2">Goal: The product/service can be sold, and the business can process an order/signup.</p>
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Micro-Task</TableHead><TableHead className="w-24">Status</TableHead><TableHead className="w-40">Target Date</TableHead></TableRow></TableHeader>
                                     <TableBody>
-                                        <TableRow><TableCell>Website Setup: Complete the minimum viable product (MVP) landing page.</TableCell><TableCell><Checkbox id="m1-website" onCheckedChange={(c) => handleCheckboxChange('m1-website', c as boolean)}/></TableCell><TableCell><Input id="m1-website-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Website/App Setup: Complete the minimum viable product (MVP) landing page.</TableCell><TableCell><Checkbox id="m1-website" onCheckedChange={(c) => handleCheckboxChange('m1-website', c as boolean)}/></TableCell><TableCell><Input id="m1-website-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                         <TableRow><TableCell>Payment Gateway: Integrate and test the payment processing system.</TableCell><TableCell><Checkbox id="m1-payment" onCheckedChange={(c) => handleCheckboxChange('m1-payment', c as boolean)}/></TableCell><TableCell><Input id="m1-payment-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
-                                        <TableRow><TableCell>Fulfillment System: Print out your Order Fulfillment Process and practice one mock order.</TableCell><TableCell><Checkbox id="m1-fulfillment" onCheckedChange={(c) => handleCheckboxChange('m1-fulfillment', c as boolean)}/></TableCell><TableCell><Input id="m1-fulfillment-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
-                                        <TableRow><TableCell>Inventory Count: Place the minimal, risk-managed first inventory order.</TableCell><TableCell><Checkbox id="m1-inventory" onCheckedChange={(c) => handleCheckboxChange('m1-inventory', c as boolean)}/></TableCell><TableCell><Input id="m1-inventory-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Fulfillment System: Practice one mock order/onboarding.</TableCell><TableCell><Checkbox id="m1-fulfillment" onCheckedChange={(c) => handleCheckboxChange('m1-fulfillment', c as boolean)}/></TableCell><TableCell><Input id="m1-fulfillment-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>Inventory/Capacity: Place minimal first inventory order or confirm server capacity.</TableCell><TableCell><Checkbox id="m1-inventory" onCheckedChange={(c) => handleCheckboxChange('m1-inventory', c as boolean)}/></TableCell><TableCell><Input id="m1-inventory-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                         <TableRow><TableCell>Ad Creative: Finalize and save the image/video files for your first three test ads.</TableCell><TableCell><Checkbox id="m1-ad" onCheckedChange={(c) => handleCheckboxChange('m1-ad', c as boolean)}/></TableCell><TableCell><Input id="m1-ad-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                     </TableBody>
                                 </Table>
@@ -535,7 +535,7 @@ export function FounderWorkbook() {
                                         <TableRow><TableCell>Tracking Setup: Install and test Google Analytics or similar tracking on your website.</TableCell><TableCell><Checkbox id="m3-tracking" onCheckedChange={(c) => handleCheckboxChange('m3-tracking', c as boolean)}/></TableCell><TableCell><Input id="m3-tracking-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                         <TableRow><TableCell>Platform Launch: Launch your primary social media channel with 15 pieces of introductory content.</TableCell><TableCell><Checkbox id="m3-platform" onCheckedChange={(c) => handleCheckboxChange('m3-platform', c as boolean)}/></TableCell><TableCell><Input id="m3-platform-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                         <TableRow><TableCell>Ad Launch: Set the daily budget and launch your A/B test marketing content.</TableCell><TableCell><Checkbox id="m3-ad-launch" onCheckedChange={(c) => handleCheckboxChange('m3-ad-launch', c as boolean)}/></TableCell><TableCell><Input id="m3-ad-launch-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
-                                        <TableRow><TableCell>First Sale Audit: Process the first order entirely, confirming payment, shipping, and accounting work.</TableCell><TableCell><Checkbox id="m3-first-sale" onCheckedChange={(c) => handleCheckboxChange('m3-first-sale', c as boolean)}/></TableCell><TableCell><Input id="m3-first-sale-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
+                                        <TableRow><TableCell>First Sale Audit: Process the first order entirely, confirming payment, delivery, and accounting work.</TableCell><TableCell><Checkbox id="m3-first-sale" onCheckedChange={(c) => handleCheckboxChange('m3-first-sale', c as boolean)}/></TableCell><TableCell><Input id="m3-first-sale-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                         <TableRow><TableCell>90-Day Review: Schedule a firm date on your calendar (Day 91) to review your Runway and North Star Metric.</TableCell><TableCell><Checkbox id="m3-review" onCheckedChange={(c) => handleCheckboxChange('m3-review', c as boolean)}/></TableCell><TableCell><Input id="m3-review-date" type="date" onChange={handleInputChange}/></TableCell></TableRow>
                                     </TableBody>
                                 </Table>
@@ -566,7 +566,7 @@ export function FounderWorkbook() {
                                         </TableRow>
                                         <TableRow>
                                             <TableCell>Operational Security: Define my [Supplier Contract] and [Website Terms & Conditions].</TableCell>
-                                            <TableCell className="text-sm">5. Key Supplier Quote or Contract<br/>6. Draft of Website Terms of Service / Refund Policy</TableCell>
+                                            <TableCell className="text-sm">5. Key Supplier/Technology Quote or Contract<br/>6. Draft of Website Terms of Service / Refund Policy</TableCell>
                                             <TableCell><Input id="doc-ops-date" type="date" onChange={handleInputChange}/></TableCell>
                                         </TableRow>
                                     </TableBody>
@@ -602,12 +602,12 @@ export function FounderWorkbook() {
                                     <h4 className="font-semibold flex items-center gap-2"><Anchor className="h-5 w-5" />SECTION II: The Financial Firewall</h4>
                                     <div className="mt-2 space-y-2">
                                         <div><Label htmlFor="review-first-dollar">The "First Dollar Out" Audit:</Label><Input id="review-first-dollar" placeholder="List 3 most expensive non-inventory items" onChange={handleInputChange}/></div>
-                                        <div><Label htmlFor="review-inventory-risk">Inventory Risk Assessment:</Label><Input id="review-inventory-risk" placeholder="Max units to hold for 6 months" onChange={handleInputChange}/></div>
+                                        <div><Label htmlFor="review-inventory-risk">Inventory/Capacity Risk Assessment:</Label><Input id="review-inventory-risk" placeholder="Max units/users to support for 6 months" onChange={handleInputChange}/></div>
                                         <div className="flex flex-col gap-2 pt-2">
                                             <div className="flex items-center space-x-2"><Checkbox id="rr-1" onCheckedChange={(c) => handleCheckboxChange('rr-1', c as boolean)} /><Label htmlFor="rr-1">Create a dedicated business bank account.</Label></div>
                                             <div className="flex items-center space-x-2"><Checkbox id="rr-2" onCheckedChange={(c) => handleCheckboxChange('rr-2', c as boolean)} /><Label htmlFor="rr-2">Set a daily budget cap for your first 7 days of ads.</Label></div>
                                             <div className="flex items-center space-x-2"><Checkbox id="rr-3" onCheckedChange={(c) => handleCheckboxChange('rr-3', c as boolean)} /><Label htmlFor="rr-3">Calculate your 3-Month Runway budget.</Label></div>
-                                            <div className="flex items-center space-x-2"><Checkbox id="rr-4" onCheckedChange={(c) => handleCheckboxChange('rr-4', c as boolean)} /><Label htmlFor="rr-4">Confirm NO inventory purchase until Section IV is completed.</Label></div>
+                                            <div className="flex items-center space-x-2"><Checkbox id="rr-4" onCheckedChange={(c) => handleCheckboxChange('rr-4', c as boolean)} /><Label htmlFor="rr-4">Confirm NO major capital expense until validated.</Label></div>
                                         </div>
                                     </div>
                                 </div>
@@ -618,11 +618,11 @@ export function FounderWorkbook() {
                                 <div className="mt-2 space-y-4">
                                     <div>
                                         <Label htmlFor="killSwitch">The Kill Switch Metric: What is the single, non-negotiable metric that, if consistently missed for three straight months, signals failure?</Label>
-                                        <Input id="killSwitch" placeholder="e.g., Sales are less than 50% of MOC" onChange={handleInputChange}/>
+                                        <Input id="killSwitch" placeholder="e.g., Sales < 50% of MOC or Churn > 10%" onChange={handleInputChange}/>
                                     </div>
                                     <div>
                                         <Label htmlFor="pivotStrategy">The Pivot Strategy: If the current product/marketing fails, what is the single most viable alternative?</Label>
-                                        <Input id="pivotStrategy" placeholder="e.g., Change the price point, target a different customer" onChange={handleInputChange}/>
+                                        <Input id="pivotStrategy" placeholder="e.g., Change price point, target different customer" onChange={handleInputChange}/>
                                     </div>
                                     <div>
                                         <Label htmlFor="gracefulExit">The Graceful Exit: If the business must close, what is the clear, legal plan for settling debts?</Label>
