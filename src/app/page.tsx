@@ -262,7 +262,9 @@ export default function InvestorLandingPage() {
                Ready to have your own personalized venture platform? Contact us to get started.
             </p>
             <div className="mt-8">
-                <Button>Contact Us</Button>
+                <Button asChild>
+                    <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Investor's Dash">Contact Us</Link>
+                </Button>
                 <p className="text-xs text-muted-foreground mt-4">&copy; 2024 Investor's Dash. All rights reserved.</p>
             </div>
         </div>
