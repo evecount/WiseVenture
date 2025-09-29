@@ -6,30 +6,38 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { AreaChart, Briefcase, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import placeholderData from '@/lib/placeholder-images.json';
-import { useProject } from '@/context/project-context';
 import { useState, useEffect } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-
-const userAvatar = placeholderData.placeholderImages.find(p => p.id === 'user-avatar');
+import { Skeleton } from '@/components/ui/skeleton';
 
 type UserProfile = {
   name: string;
   title: string;
   mandate: string;
+  avatarUrl?: string;
 }
 
 export default function InvestorLandingPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchProfile = async () => {
+      setIsLoading(true);
       const docRef = doc(db, "settings", "user-profile");
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
         setProfile(docSnap.data() as UserProfile);
+      } else {
+        // Set default profile if none exists
+        setProfile({
+          name: "Your Name",
+          title: "Angel Investor & Venture Builder",
+          mandate: "",
+        })
       }
+      setIsLoading(false);
     };
     fetchProfile();
   }, []);
@@ -55,24 +63,39 @@ export default function InvestorLandingPage() {
           <div className="container px-4 md:px-6">
             <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
               <div className="flex flex-col items-center justify-center space-y-4 text-center lg:text-left lg:items-start">
-                  {userAvatar && (
+                  {isLoading ? (
+                    <Skeleton className="h-32 w-32 rounded-full" />
+                  ) : profile?.avatarUrl ? (
                     <Image
-                      src={userAvatar.imageUrl}
+                      src={profile.avatarUrl}
                       alt="Angel Investor"
                       width={128}
                       height={128}
-                      className="rounded-full"
-                      data-ai-hint={userAvatar.imageHint}
+                      className="rounded-full object-cover"
                     />
+                  ) : (
+                    <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center">
+                      <span className="text-4xl text-muted-foreground">{profile?.name?.charAt(0) || 'A'}</span>
+                    </div>
                   )}
                   <div className="space-y-2">
-                    <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                      {profile?.name || 'Your Name'}
-                    </h1>
-                    <p className="text-primary font-semibold">{profile?.title || 'Angel Investor & Venture Builder'}</p>
-                    <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                      I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
-                    </p>
+                    {isLoading ? (
+                      <>
+                        <Skeleton className="h-10 w-64" />
+                        <Skeleton className="h-6 w-48" />
+                        <Skeleton className="h-16 w-full max-w-[600px]" />
+                      </>
+                    ) : (
+                      <>
+                        <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
+                          {profile?.name || 'Your Name'}
+                        </h1>
+                        <p className="text-primary font-semibold">{profile?.title || 'Angel Investor & Venture Builder'}</p>
+                        <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                          I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
+                        </p>
+                      </>
+                    )}
                   </div>
               </div>
               <div className="flex flex-col gap-4">

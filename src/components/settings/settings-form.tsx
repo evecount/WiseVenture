@@ -11,13 +11,17 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import Image from 'next/image';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 
 const settingsSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   title: z.string().min(2, 'Title must be at least 2 characters.'),
   mandate: z.string().min(50, 'Investment mandate should be at least 50 characters to be effective for AI analysis.'),
+  avatarUrl: z.string().url().optional().or(z.literal('')),
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
@@ -27,6 +31,8 @@ const SETTINGS_DOC_ID = 'user-profile';
 export function SettingsForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<SettingsFormValues>({
@@ -35,8 +41,11 @@ export function SettingsForm() {
       name: '',
       title: '',
       mandate: '',
+      avatarUrl: '',
     },
   });
+
+  const currentAvatarUrl = form.watch('avatarUrl');
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -47,11 +56,11 @@ export function SettingsForm() {
         if (docSnap.exists()) {
           form.reset(docSnap.data() as SettingsFormValues);
         } else {
-            // Set some default values if the document doesn't exist yet
             form.reset({
                 name: "Your Name",
                 title: "Your Title (e.g. Angel Investor)",
-                mandate: "I invest in early-stage (pre-seed/seed) companies in [Your Industry] with a focus on [Your Focus Areas]. I prefer businesses with a clear path to profitability and a strong founding team. My typical check size is between $X and $Y."
+                mandate: "I invest in early-stage (pre-seed/seed) companies in [Your Industry] with a focus on [Your Focus Areas]. I prefer businesses with a clear path to profitability and a strong founding team. My typical check size is between $X and $Y.",
+                avatarUrl: ""
             });
         }
       } catch (error) {
@@ -64,11 +73,31 @@ export function SettingsForm() {
     fetchSettings();
   }, [form, toast]);
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+        const file = event.target.files[0];
+        setSelectedFile(file);
+        setPreviewUrl(URL.createObjectURL(file));
+    }
+  }
+
   async function onSubmit(values: SettingsFormValues) {
     setIsLoading(true);
     try {
+      let avatarUrl = values.avatarUrl;
+      if (selectedFile) {
+        const storageRef = ref(storage, `avatars/${SETTINGS_DOC_ID}`);
+        await uploadBytes(storageRef, selectedFile);
+        avatarUrl = await getDownloadURL(storageRef);
+      }
+      
       const docRef = doc(db, 'settings', SETTINGS_DOC_ID);
-      await setDoc(docRef, values, { merge: true });
+      await setDoc(docRef, { ...values, avatarUrl }, { merge: true });
+      
+      form.reset({ ...values, avatarUrl }); // Update form state with new URL
+      setSelectedFile(null);
+      setPreviewUrl(null);
+      
       toast({ title: 'Success', description: 'Your settings have been updated.' });
     } catch (error) {
       console.error('Error saving settings:', error);
@@ -95,6 +124,26 @@ export function SettingsForm() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <FormField
+              control={form.control}
+              name="avatarUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Profile Picture</FormLabel>
+                  <FormControl>
+                    <div className="flex items-center gap-4">
+                        <Avatar className="h-20 w-20">
+                            <AvatarImage src={previewUrl || currentAvatarUrl || undefined} alt="User Avatar" />
+                            <AvatarFallback>{form.getValues('name')?.charAt(0) || 'U'}</AvatarFallback>
+                        </Avatar>
+                        <Input type="file" accept="image/*" onChange={handleFileChange} className="max-w-xs" />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                  <FormField
                     control={form.control}
