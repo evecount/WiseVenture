@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import Link from "next/link"
 import { useState, useEffect } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Loader2 } from "lucide-react";
+import { OpportunityGenerator } from "@/components/opportunity/opportunity-generator";
 
 type Opportunity = {
   id: string;
@@ -28,22 +29,27 @@ export default function OpportunitiesPage() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const fetchOpportunities = async () => {
+    setIsLoading(true);
+    try {
+      const querySnapshot = await getDocs(collection(db, "opportunities"));
+      const opportunitiesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Opportunity));
+      setOpportunities(opportunitiesData);
+    } catch (error) {
+      console.error("Error fetching opportunities: ", error);
+      // Handle error, e.g., show a toast notification
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchOpportunities = async () => {
-      setIsLoading(true);
-      try {
-        const querySnapshot = await getDocs(collection(db, "opportunities"));
-        const opportunitiesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Opportunity));
-        setOpportunities(opportunitiesData);
-      } catch (error) {
-        console.error("Error fetching opportunities: ", error);
-        // Handle error, e.g., show a toast notification
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchOpportunities();
   }, []);
+
+  const handleOpportunityCreated = (newOpportunity: Opportunity) => {
+    setOpportunities(prev => [newOpportunity, ...prev]);
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -78,17 +84,7 @@ export default function OpportunitiesPage() {
                   </CardFooter>
               </Card>
           ))}
-          <Card className="flex flex-col items-center justify-center border-dashed border-2 hover:border-primary transition-colors">
-              <CardHeader className="text-center">
-                  <CardTitle className="font-headline">Create New Opportunity</CardTitle>
-                  <CardDescription>Start a new venture from one of your ideas.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                  <Button variant="outline">
-                      + Add New
-                  </Button>
-              </CardContent>
-          </Card>
+          <OpportunityGenerator onOpportunityCreated={handleOpportunityCreated} />
         </div>
       )}
     </div>
