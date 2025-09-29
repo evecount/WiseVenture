@@ -1,3 +1,4 @@
+
 export type Investment = {
   id: string;
   companyName: string;
@@ -48,9 +49,10 @@ export const getDocuments = () => [
 ];
 
 export const getMeetings = () => [
-    { id: 'MEET01', title: 'Weekly Sync', date: new Date(new Date().setDate(new Date().getDate() + 2)), time: '10:00 AM', with: ['Alice', 'Bob'] },
-    { id: 'MEET02', title: 'Investor Update', date: new Date(new Date().setDate(new Date().getDate() + 3)), time: '2:00 PM', with: ['Charlie'] },
-    { id: 'MEET03', title: 'Product Roadmap Planning', date: new Date(new Date().setDate(new Date().getDate() + 5)), time: '11:00 AM', with: ['Alice', 'David', 'Eve'] },
+    { id: 'MEET01', opportunityId: '1', title: 'Weekly Sync', date: new Date(new Date().setDate(new Date().getDate() + 2)), time: '10:00 AM', with: ['Alice', 'Bob'] },
+    { id: 'MEET02', opportunityId: '2', title: 'Investor Update', date: new Date(new Date().setDate(new Date().getDate() + 3)), time: '2:00 PM', with: ['Charlie'] },
+    { id: 'MEET03', opportunityId: '1', title: 'Product Roadmap Planning', date: new Date(new Date().setDate(new Date().getDate() + 5)), time: '11:00 AM', with: ['Alice', 'David', 'Eve'] },
+    { id: 'MEET04', opportunityId: '3', title: 'Pre-launch check-in', date: new Date(new Date().setDate(new Date().getDate() + 2)), time: '3:00 PM', with: ['Frank', 'Grace'] },
 ];
 
 export const getOpportunities = () => [

@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -6,46 +7,74 @@ import { Calendar as CalendarIcon, User } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { getMeetings } from '@/lib/data';
+import { getMeetings, getOpportunities } from '@/lib/data';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
-const meetings = getMeetings();
+const allMeetings = getMeetings();
+const opportunities = getOpportunities();
 
 export function MeetingScheduler() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
+  const [selectedOpportunityId, setSelectedOpportunityId] = React.useState<string | null>(null);
 
-  const meetingsOnSelectedDate = meetings.filter(
+  const filteredMeetings = allMeetings.filter(meeting => 
+    !selectedOpportunityId || meeting.opportunityId === selectedOpportunityId
+  );
+
+  const meetingsOnSelectedDate = filteredMeetings.filter(
     (meeting) =>
       date &&
       format(meeting.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
   );
+  
+  const selectedOpportunityName = opportunities.find(o => o.id === selectedOpportunityId)?.name || 'All Projects';
 
   return (
     <div className="grid gap-8 md:grid-cols-3">
-      <div className="md:col-span-1">
+      <div className="md:col-span-1 space-y-8">
         <Card>
-          <CardHeader>
-            <CardTitle className="font-headline">Schedule a Meeting</CardTitle>
-            <CardDescription>Select a date to view or schedule meetings.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex justify-center">
-            <Calendar
-              mode="single"
-              selected={date}
-              onSelect={setDate}
-              className="rounded-md border"
-              modifiers={{
-                hasMeeting: meetings.map(m => m.date)
-              }}
-              modifiersStyles={{
-                hasMeeting: {
-                    border: '2px solid hsl(var(--primary))',
-                    borderRadius: 'var(--radius)',
-                }
-              }}
-            />
-          </CardContent>
+            <CardHeader>
+                <CardTitle className="font-headline">Filter & Schedule</CardTitle>
+                <CardDescription>Select an opportunity and date.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="opportunity-select">Opportunity</Label>
+                  <Select onValueChange={(value) => setSelectedOpportunityId(value === 'all' ? null : value)}>
+                    <SelectTrigger id="opportunity-select">
+                      <SelectValue placeholder="Select an opportunity" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Opportunities</SelectItem>
+                      {opportunities.map((opp) => (
+                        <SelectItem key={opp.id} value={opp.id}>
+                          {opp.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex justify-center">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={setDate}
+                        className="rounded-md border"
+                        modifiers={{
+                            hasMeeting: filteredMeetings.map(m => m.date)
+                        }}
+                        modifiersStyles={{
+                            hasMeeting: {
+                                border: '2px solid hsl(var(--primary))',
+                                borderRadius: 'var(--radius)',
+                            }
+                        }}
+                    />
+                </div>
+            </CardContent>
         </Card>
       </div>
 
@@ -53,7 +82,7 @@ export function MeetingScheduler() {
         <Card>
           <CardHeader>
             <CardTitle className="font-headline">
-              Upcoming Meetings for {date ? format(date, 'PPP') : '...'}
+              Meetings for {selectedOpportunityName} on {date ? format(date, 'PPP') : '...'}
             </CardTitle>
           </CardHeader>
           <CardContent>
