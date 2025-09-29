@@ -13,6 +13,7 @@ import { db } from '@/lib/firebase';
 import { collection, addDoc, getDocs, query, orderBy, Timestamp } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { useProject } from '@/context/project-context';
 
 type Opportunity = {
   id: string;
@@ -32,19 +33,20 @@ type Document = {
 
 export function DocumentProcessor() {
   const [documents, setDocuments] = useState<Document[]>([]);
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [filteredDocuments, setFilteredDocuments] = useState<Document[]>([]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedOpportunity, setSelectedOpportunity] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const { toast } = useToast();
+  
+  const { opportunities, selectedProjectId } = useProject();
 
-  const fetchDocsAndOpps = async () => {
+  const fetchDocs = async () => {
     setIsFetching(true);
     try {
       const oppsSnapshot = await getDocs(collection(db, "opportunities"));
       const oppsData = oppsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Opportunity));
-      setOpportunities(oppsData);
 
       const docsQuery = query(collection(db, "documents"), orderBy("uploadedAt", "desc"));
       const docsSnapshot = await getDocs(docsQuery);
@@ -66,15 +68,24 @@ export function DocumentProcessor() {
 
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to fetch existing documents or opportunities.' });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to fetch existing documents.' });
     } finally {
       setIsFetching(false);
     }
   };
 
   useEffect(() => {
-    fetchDocsAndOpps();
+    fetchDocs();
   }, []);
+
+  useEffect(() => {
+    if (!selectedProjectId || selectedProjectId === 'all') {
+      setFilteredDocuments(documents);
+    } else {
+      setFilteredDocuments(documents.filter(doc => doc.opportunityId === selectedProjectId));
+    }
+  }, [selectedProjectId, documents]);
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
@@ -114,7 +125,7 @@ export function DocumentProcessor() {
 
         toast({ title: 'Success', description: 'Document uploaded and summarized.' });
         // Refresh list
-        fetchDocsAndOpps();
+        fetchDocs();
 
       } catch (error) {
         console.error('Error processing document:', error);
@@ -172,7 +183,7 @@ export function DocumentProcessor() {
             </div>
         ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {documents.map((doc) => (
+                {filteredDocuments.map((doc) => (
                 <Card key={doc.id} className="flex flex-col">
                     <CardHeader className="flex flex-row items-start gap-4">
                         <div className="bg-primary/10 p-3 rounded-md">
@@ -194,10 +205,10 @@ export function DocumentProcessor() {
                     </CardContent>
                 </Card>
                 ))}
-                {documents.length === 0 && !isLoading && (
+                {filteredDocuments.length === 0 && !isLoading && (
                 <Card className="md:col-span-2 lg:col-span-3 flex flex-col items-center justify-center p-12">
                     <FileX className="h-12 w-12 text-muted-foreground" />
-                    <p className="mt-4 text-muted-foreground">No documents found. Upload one to get started.</p>
+                    <p className="mt-4 text-muted-foreground">No documents found for the selected project.</p>
                 </Card>
                 )}
             </div>
@@ -205,5 +216,3 @@ export function DocumentProcessor() {
     </div>
   );
 }
-
-    
