@@ -24,10 +24,10 @@ export default function Home() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    Your Venture Command Center
+                    A New Venture Model
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    A dedicated dashboard for angel investors to manage their self-funded ventures, from idea to execution.
+                    A dedicated platform for a single angel investor to launch their own ventures and partner with exceptional founders and operators.
                   </p>
                 </div>
               </div>
