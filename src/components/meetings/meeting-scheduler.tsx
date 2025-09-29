@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '../ui/alert-dialog';
 import { Textarea } from '../ui/textarea';
+import { Label } from '../ui/label';
 
 const meetingSchema = z.object({
   opportunityId: z.string().min(1, { message: "Please select an opportunity." }),
@@ -306,7 +307,7 @@ export function MeetingScheduler() {
                                 <div className="flex h-12 w-12 flex-col items-center justify-center rounded-md bg-muted text-muted-foreground">
                                 <span className="text-sm font-medium">{format(meeting.date, 'MMM')}</span>
                                 <span className="text-lg font-bold">{format(meeting.date, 'd')}</span>
-                                </div>
+                               - </div>
                                 <div className="flex-1 space-y-1">
                                     <p className="font-semibold leading-none">{meeting.title}</p>
                                     <p className="text-sm text-muted-foreground">{meeting.opportunityName}</p>
