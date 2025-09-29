@@ -19,7 +19,6 @@ import { collection, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { generateInterestEmail } from "@/ai/flows/generate-interest-email";
 
 const ACCESS_CODE = "LAUNCH";
 
@@ -31,6 +30,7 @@ export function FounderWorkbook() {
   const [accessError, setAccessError] = React.useState("");
   
   const [isSubmittingInterest, setIsSubmittingInterest] = React.useState(false);
+  const [isInterestDialogOpen, setIsInterestDialogOpen] = React.useState(false);
   const [interestFormData, setInterestFormData] = React.useState({
     name: "",
     email: "",
@@ -56,6 +56,7 @@ export function FounderWorkbook() {
       await addDoc(collection(db, "submissions"), {
         ...formData,
         submittedAt: new Date(),
+        type: 'full-workbook'
       });
       toast({
         title: "Submission Successful",
@@ -92,15 +93,23 @@ export function FounderWorkbook() {
     e.preventDefault();
     setIsSubmittingInterest(true);
     try {
-        const emailContent = await generateInterestEmail(interestFormData);
-        // In a real app, you would send this email. For this prototype, we'll log it.
-        console.log("Generated Email Content:", emailContent);
-        toast({
-            title: "Interest Submitted",
-            description: "Your information has been sent to the investor.",
-        });
-        setInterestFormData({ name: "", email: "", companyName: "", website: "", pitch: "" });
-        // Close the dialog if you have access to its open/close state
+      await addDoc(collection(db, "submissions"), {
+        name: interestFormData.name,
+        email: interestFormData.email,
+        companyName: interestFormData.companyName || 'Untitled Project',
+        website: interestFormData.website,
+        pitch: interestFormData.pitch,
+        submittedAt: new Date(),
+        type: 'interest-form',
+      });
+      
+      toast({
+          title: "Interest Submitted",
+          description: "Your information has been sent to the investor for review.",
+      });
+      
+      setInterestFormData({ name: "", email: "", companyName: "", website: "", pitch: "" });
+      setIsInterestDialogOpen(false); // Close the dialog
     } catch (error) {
         console.error("Error submitting interest form:", error);
         toast({
@@ -147,7 +156,7 @@ export function FounderWorkbook() {
                   </div>
                   <Button onClick={handleAccessCodeSubmit} className="w-full sm:w-auto">Unlock Workbook</Button>
                   <Separator orientation="vertical" className="h-6 hidden sm:block" />
-                    <Dialog>
+                    <Dialog open={isInterestDialogOpen} onOpenChange={setIsInterestDialogOpen}>
                         <DialogTrigger asChild>
                             <Button variant="outline" className="w-full sm:w-auto">Request Access</Button>
                         </DialogTrigger>
@@ -749,7 +758,7 @@ export function FounderWorkbook() {
                                     </div>
                                     <div>
                                         <Label htmlFor="pivotStrategy">The Pivot Strategy: If the current product/marketing fails, what is the single most viable alternative?</Label>
-                                        <Input id="pivotStrategy" placeholder="e.g., Change price point, target different customer" disabled={!isFormEnabled} onChange={handleInputChange}/>
+                                        <Input id="pivotStrategy" placeholder="e.g., Change price point, target different customer" disabled={!isFopmEnabled} onChange={handleInputChange}/>
                                     </div>
                                     <div>
                                         <Label htmlFor="gracefulExit">The Graceful Exit: If the business must close, what is the clear, legal plan for settling debts?</Label>
