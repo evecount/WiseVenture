@@ -73,7 +73,7 @@ export default function InvestorLandingPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Button className="w-full" variant="secondary" asChild>
+                    <Button className="w-full" asChild>
                        <Link href="#">Submit Your Profile</Link>
                     </Button>
                   </CardContent>
