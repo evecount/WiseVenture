@@ -1,96 +1,110 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AreaChart, Briefcase, Lightbulb } from 'lucide-react';
+import { AreaChart, Briefcase, Lightbulb, Users, FileText } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
-import placeholderData from '@/lib/placeholder-images.json';
 
-const userAvatar = placeholderData.placeholderImages.find(p => p.id === 'user-avatar');
-
-export default function InvestorLandingPage() {
+export default function ProductHomePage() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
       <header className="px-4 lg:px-6 h-16 flex items-center border-b">
-        <Link href="#" className="flex items-center justify-center" prefetch={false}>
-          <AreaChart className="h-6 w-6" />
+        <Link href="/" className="flex items-center justify-center" prefetch={false}>
+          <AreaChart className="h-6 w-6 text-primary" />
           <span className="ml-2 font-semibold font-headline">Investor's Dash</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Button asChild variant="default">
-            <Link href="/dashboard">Enter Dashboard</Link>
+           <Button asChild variant="ghost">
+            <Link href="/">Investor Portal</Link>
+          </Button>
+          <Button asChild>
+            <Link href="#contact">Get Your Own</Link>
           </Button>
         </nav>
       </header>
       <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
+        <section className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6 text-center">
+            <div className="max-w-3xl mx-auto space-y-4">
+              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline">
+                The Operating System for the Modern Angel Investor
+              </h1>
+              <p className="text-muted-foreground md:text-xl">
+                Investor's Dash is a personalized platform for angel investors to launch their own ventures, partner with exceptional operators, and manage deal flow—all in one place.
+              </p>
+              <Button size="lg" asChild>
+                <Link href="#contact">Request Your Dashboard</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col items-center justify-center space-y-4 text-center lg:text-left lg:items-start">
-                  {userAvatar && (
-                    <Image
-                      src={userAvatar.imageUrl}
-                      alt="Angel Investor"
-                      width={128}
-                      height={128}
-                      className="rounded-full"
-                      data-ai-hint={userAvatar.imageHint}
-                    />
-                  )}
-                  <div className="space-y-2">
-                    <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                      Alex Reed
-                    </h1>
-                    <p className="text-primary font-semibold">Angel Investor & Venture Builder</p>
-                    <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                      I partner with exceptional operators to build great companies and fund visionary founders. Let's build the future together.
-                    </p>
-                  </div>
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              <div className="flex flex-col items-start space-y-2">
+                <Lightbulb className="h-10 w-10 text-primary" />
+                <h3 className="text-xl font-bold font-headline">Launch Your Ideas</h3>
+                <p className="text-muted-foreground">
+                  Transform your venture concepts into structured opportunities and find the right operators to build them.
+                </p>
               </div>
-              <div className="flex flex-col gap-4">
-                <Card>
-                  <CardHeader>
-                    <Lightbulb className="h-8 w-8 text-primary mb-2" />
-                    <CardTitle className="font-headline">Have a Business Idea?</CardTitle>
-                    <CardDescription>
-                      You're looking for an angel investor. Connect with me to build and scale your next big venture.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button className="w-full" asChild>
-                      <Link href="#">Learn about my Mandate</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <Briefcase className="h-8 w-8 text-primary mb-2" />
-                    <CardTitle className="font-headline">Are You an Operator?</CardTitle>
-                    <CardDescription>
-                      Ready for your next challenge? Browse my vetted venture ideas and apply to lead.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button className="w-full" variant="secondary" asChild>
-                       <Link href="#">Submit Your Profile</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+              <div className="flex flex-col items-start space-y-2">
+                <Users className="h-10 w-10 text-primary" />
+                <h3 className="text-xl font-bold font-headline">Source Top Talent</h3>
+                <p className="text-muted-foreground">
+                  Create a personal landing page to attract and vet exceptional founders and operators for your projects.
+                </p>
+              </div>
+              <div className="flex flex-col items-start space-y-2">
+                <Briefcase className="h-10 w-10 text-primary" />
+                <h3 className="text-xl font-bold font-headline">Manage Deal Flow</h3>
+                <p className="text-muted-foreground">
+                  Receive and review business plans from founders who want to partner with your specific expertise and mandate.
+                </p>
+              </div>
+              <div className="flex flex-col items-start space-y-2">
+                <AreaChart className="h-10 w-10 text-primary" />
+                <h3 className="text-xl font-bold font-headline">Track Performance</h3>
+                <p className="text-muted-foreground">
+                  Monitor key metrics for your portfolio companies and your own ventures with a clean, intuitive dashboard.
+                </p>
+              </div>
+               <div className="flex flex-col items-start space-y-2">
+                <FileText className="h-10 w-10 text-primary" />
+                <h3 className="text-xl font-bold font-headline">Centralize Documents</h3>
+                <p className="text-muted-foreground">
+                    Use AI to summarize pitch decks, financial models, and other critical documents in seconds.
+                </p>
+              </div>
+               <div className="flex flex-col items-start space-y-2">
+                <Briefcase className="h-10 w-10 text-primary" />
+                <h3 className="text-xl font-bold font-headline">Streamline Operations</h3>
+                <p className="text-muted-foreground">
+                    Manage tasks and meetings for each opportunity, ensuring accountability and a clear audit trail.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6">
+            <div className="max-w-xl mx-auto text-center">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">
+                Get Your Own Investor's Dash
+              </h2>
+              <p className="mt-4 text-muted-foreground">
+                Ready to have your own personalized venture platform? Contact us to get started.
+              </p>
+              <div className="mt-6">
+                <Button size="lg">Contact Us</Button>
               </div>
             </div>
           </div>
         </section>
       </main>
-      <footer className="bg-muted py-12">
-        <div className="container px-4 md:px-6 text-center">
-            <h2 className="text-2xl font-bold tracking-tighter sm:text-4xl font-headline">
-                A New Venture Model
-            </h2>
-            <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg mt-2">
-                A dedicated platform for a single angel investor to launch their own ventures and partner with exceptional founders and operators.
-            </p>
-            <div className="mt-8">
-                <p className="text-xs text-muted-foreground">&copy; 2024 Investor's Dash. All rights reserved.</p>
-            </div>
+      <footer className="bg-muted p-6 md:py-8 w-full">
+        <div className="container mx-auto flex items-center justify-center text-sm text-muted-foreground">
+          <p>&copy; 2024 Investor's Dash. All rights reserved.</p>
         </div>
       </footer>
     </div>
