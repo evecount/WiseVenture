@@ -126,7 +126,7 @@ export default function InvestorLandingPage() {
                     </Button>
                     <Dialog open={isOperatorDialogOpen} onOpenChange={setIsOperatorDialogOpen}>
                         <DialogTrigger asChild>
-                           <Button size="lg" variant="secondary">I'm an Operator Looking for a Role</Button>
+                           <Button size="lg" variant="default">I'm an Operator Looking for a Role</Button>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[425px]">
                             <DialogHeader>
