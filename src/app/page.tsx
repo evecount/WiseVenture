@@ -171,10 +171,11 @@ export default function InvestorLandingPage() {
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
                     <p className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">Powering the next generation of startups</p>
                 </div>
-                <div className="mx-auto grid max-w-5xl grid-cols-3 items-center gap-6 py-8">
+                <div className="mx-auto grid max-w-5xl grid-cols-2 md:grid-cols-4 items-center gap-6 py-8">
                     <Image src="/logos/minted-logo.png" alt="Minted Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
                     <Image src="/logos/flothink-logo.png" alt="Flothink Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
                     <Image src="https://picsum.photos/seed/EnviroClean/140/70" alt="EnviroClean Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" data-ai-hint="logo" />
+                    <Image src="/logos/leadshuffle-logo.png" alt="LeadShuffle Logo" width={140} height={70} className="aspect-[2/1] overflow-hidden rounded-lg object-contain object-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
                 </div>
             </div>
         </section>
