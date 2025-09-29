@@ -3,16 +3,17 @@
 
 import * as React from 'react';
 import { format } from 'date-fns';
-import { Calendar as CalendarIcon, User, PlusCircle, Loader2 } from 'lucide-react';
+import { Calendar as CalendarIcon, User, PlusCircle, Loader2, Copy, Link as LinkIcon } from 'lucide-react';
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { scheduleMeetingAndAlertFounder, ScheduleMeetingInputSchema } from '@/ai/flows/schedule-meeting';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useProject } from '@/context/project-context';
 import { db } from '@/lib/firebase';
-import { collection, query, where, getDocs, Timestamp, addDoc, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, getDocs, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -22,15 +23,10 @@ import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '../ui/alert-dialog';
+import { Textarea } from '../ui/textarea';
 
-const meetingSchema = z.object({
-  opportunityId: z.string().min(1, "Please select an opportunity."),
-  title: z.string().min(3, "Please enter a meeting title."),
-  date: z.date({ required_error: "A date is required."}),
-  time: z.string().min(1, "Please enter a time."),
-  attendees: z.array(z.object({ name: z.string().min(1, "Attendee name cannot be empty.")})),
-});
-
+const meetingSchema = ScheduleMeetingInputSchema;
 type MeetingFormValues = z.infer<typeof meetingSchema>;
 
 type Meeting = {
@@ -39,14 +35,21 @@ type Meeting = {
     title: string;
     date: Date;
     time: string;
-    attendees: {name: string}[];
+    attendees: string[];
     opportunityName?: string;
 };
+
+type AlertInfo = {
+    portalUrl?: string;
+    founderName?: string;
+    meetingTitle: string;
+}
 
 export function MeetingScheduler() {
   const [meetings, setMeetings] = React.useState<Meeting[]>([]);
   const [isFetching, setIsFetching] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [alertInfo, setAlertInfo] = React.useState<AlertInfo | null>(null);
   const { opportunities } = useProject();
   const { toast } = useToast();
 
@@ -102,13 +105,14 @@ export function MeetingScheduler() {
   async function onSubmit(values: MeetingFormValues) {
     setIsSubmitting(true);
     try {
-        await addDoc(collection(db, 'meetings'), {
-            opportunityId: values.opportunityId,
-            title: values.title,
-            date: values.date,
-            time: values.time,
-            with: values.attendees.map(a => a.name), // Store as array of strings
+        const result = await scheduleMeetingAndAlertFounder(values);
+
+        setAlertInfo({
+            portalUrl: result.portalUrl,
+            founderName: result.founderName,
+            meetingTitle: values.title,
         });
+
         toast({ title: 'Success', description: 'Meeting scheduled successfully.'});
         form.reset();
         form.setValue("attendees", [{ name: "" }]);
@@ -120,11 +124,19 @@ export function MeetingScheduler() {
         setIsSubmitting(false);
     }
   }
-  
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "The text has been copied to your clipboard." });
+  };
+
+  const emailTemplate = alertInfo?.portalUrl ? `Hi ${alertInfo.founderName || 'Founder'},\n\nI've scheduled a meeting: "${alertInfo.meetingTitle}".\n\nTo help us prepare, please review the outstanding items on your task portal: ${alertInfo.portalUrl}\n\nThanks!` : `Hi ${alertInfo?.founderName || 'Founder'},\n\nI've scheduled a meeting: "${alertInfo?.meetingTitle}". Please be prepared to discuss the project status.\n\nThanks!`;
+
   const upcomingMeetings = meetings.filter(m => m.date >= new Date()).sort((a,b) => a.date.getTime() - b.date.getTime());
   const pastMeetings = meetings.filter(m => m.date < new Date());
 
   return (
+    <>
     <div className="grid gap-8 md:grid-cols-3">
       <div className="md:col-span-1 space-y-8">
         <Card>
@@ -265,7 +277,7 @@ export function MeetingScheduler() {
                                 <div className="flex -space-x-2">
                                 {meeting.attendees?.map((person, i) => (
                                     <Avatar key={i} className="h-8 w-8 border-2 border-card">
-                                        <AvatarFallback title={person.name}>{person.name.charAt(0)}</AvatarFallback>
+                                        <AvatarFallback title={person}>{person.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 ))}
                                 </div>
@@ -297,7 +309,7 @@ export function MeetingScheduler() {
                                 <div className="flex -space-x-2">
                                 {meeting.attendees?.map((person, i) => (
                                     <Avatar key={i} className="h-8 w-8 border-2 border-card">
-                                        <AvatarFallback title={person.name}>{person.name.charAt(0)}</AvatarFallback>
+                                        <AvatarFallback title={person}>{person.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 ))}
                                 </div>
@@ -315,5 +327,36 @@ export function MeetingScheduler() {
         </Card>
       </div>
     </div>
+    
+    <AlertDialog open={!!alertInfo} onOpenChange={(open) => {if (!open) setAlertInfo(null)}}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Meeting Scheduled & Founder Alert Ready</AlertDialogTitle>
+            <AlertDialogDescription>
+                Your meeting has been booked. You can now copy the message below and send it to the founder.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="founder-message">Message Template</Label>
+                    <Textarea id="founder-message" readOnly value={emailTemplate} className="h-36" />
+                </div>
+                {alertInfo?.portalUrl &&
+                    <div className="space-y-2">
+                        <Label htmlFor="portal-link" className="flex items-center gap-2"><LinkIcon/> Founder Portal Link</Label>
+                        <Input id="portal-link" readOnly value={alertInfo.portalUrl} />
+                    </div>
+                }
+            </div>
+            <AlertDialogFooter>
+                <Button variant="outline" onClick={() => setAlertInfo(null)}>Close</Button>
+                <Button onClick={() => copyToClipboard(emailTemplate)}>
+                    <Copy className="mr-2 h-4 w-4" /> Copy Message
+                </Button>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+
+    </>
   );
 }
