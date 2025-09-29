@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -45,7 +45,7 @@ export function TaskManager() {
   
   const selectedOpportunity = opportunities.find(o => o.id === selectedProjectId);
 
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     if (!selectedProjectId || selectedProjectId === 'all') {
       setTasks([]);
       setIsFetching(false);
@@ -63,11 +63,33 @@ export function TaskManager() {
     } finally {
       setIsFetching(false);
     }
-  };
+  }, [selectedProjectId, toast]);
 
   useEffect(() => {
     fetchTasks();
-  }, [selectedProjectId]);
+  }, [fetchTasks]);
+
+  const updateOpportunityProgress = async (opportunityId: string) => {
+    try {
+        const tasksQuery = query(collection(db, 'tasks'), where('opportunityId', '==', opportunityId));
+        const tasksSnapshot = await getDocs(tasksQuery);
+        
+        if (tasksSnapshot.empty) {
+            return; // No tasks, no progress to update
+        }
+
+        const allTasks = tasksSnapshot.docs.map(doc => doc.data() as Task);
+        const completedTasks = allTasks.filter(t => t.completed);
+        const progress = Math.round((completedTasks.length / allTasks.length) * 100);
+
+        const opportunityRef = doc(db, 'opportunities', opportunityId);
+        await updateDoc(opportunityRef, { progress: progress });
+
+    } catch (error) {
+        console.error("Error updating opportunity progress:", error);
+        // Don't toast this as it's a background process, but log it.
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!selectedProjectId || selectedProjectId === 'all') {
@@ -92,7 +114,8 @@ export function TaskManager() {
         });
         await batch.commit();
         toast({ title: 'Success', description: `${result.tasks.length} tasks have been generated and saved.` });
-        fetchTasks(); // Refresh tasks
+        await fetchTasks(); // Refresh tasks
+        await updateOpportunityProgress(selectedProjectId); // Update progress after adding tasks
       }
     } catch (error) {
       console.error('Error generating tasks:', error);
@@ -107,12 +130,17 @@ export function TaskManager() {
   }
 
   const toggleTask = async (task: Task) => {
-    const updatedTasks = tasks.map(t => t.id === task.id ? { ...t, completed: !t.completed } : t);
+    const newCompletedStatus = !task.completed;
+    const updatedTasks = tasks.map(t => t.id === task.id ? { ...t, completed: newCompletedStatus } : t);
     setTasks(updatedTasks);
     
     try {
         const taskRef = doc(db, 'tasks', task.id);
-        await updateDoc(taskRef, { completed: !task.completed });
+        await updateDoc(taskRef, { completed: newCompletedStatus });
+        // After successfully updating the task, update the opportunity's progress
+        if (task.opportunityId) {
+            await updateOpportunityProgress(task.opportunityId);
+        }
     } catch (error) {
         // Revert UI change on error
         setTasks(tasks);
