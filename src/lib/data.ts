@@ -80,6 +80,10 @@ export const getOpportunities = () => [
     }
 ];
 
+export const getOpportunityById = (id: string) => {
+    return getOpportunities().find(opp => opp.id === id);
+};
+
 export const costItems = [
   {
     category: "1. Foundational & Legal Costs",
