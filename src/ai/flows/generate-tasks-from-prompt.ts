@@ -40,11 +40,16 @@ export async function generateTasksFromPrompt(
 
 const prompt = ai.definePrompt({
   name: 'generateTasksFromPromptPrompt',
-  input: { schema: GenerateTasksFromPromptInputSchema },
+  input: { schema: z.object({
+    projectDescription: z.string(),
+    today: z.string(),
+  }) },
   output: { schema: GenerateTasksFromPromptOutputSchema },
-  prompt: `You are a project manager. Based on the following project description, please generate a list of tasks with assignees and deadlines.
+  prompt: `You are an expert venture capital analyst and project manager who sets aggressive but achievable deadlines for early-stage startups. Being a founder is not a holiday.
 
-Ensure all deadlines are in the YYYY-MM-DD format.
+Today's date is {{{today}}}.
+
+Based on the following project description, generate a list of critical tasks with appropriate assignees. Set realistic and challenging deadlines, starting from today's date. Ensure all deadlines are in YYYY-MM-DD format.
 
 Project Description:
 {{{projectDescription}}}`,
@@ -54,10 +59,14 @@ const generateTasksFromPromptFlow = ai.defineFlow(
     {
         name: 'generateTasksFromPromptFlow',
         inputSchema: GenerateTasksFromPromptInputSchema,
-        outputSchema: GenerateTasksFrom-PromptOutputSchema,
+        outputSchema: GenerateTasksFromPromptOutputSchema,
     },
     async (input) => {
-        const { output } = await prompt(input);
+        const today = new Date().toISOString().split('T')[0];
+        const { output } = await prompt({
+            projectDescription: input.projectDescription,
+            today: today
+        });
         return output!;
     }
 );

@@ -7,7 +7,7 @@ import { Calendar as CalendarIcon, User, PlusCircle, Loader2, Copy, Link as Link
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { scheduleMeetingAndAlertFounder, ScheduleMeetingInputSchema } from '@/ai/flows/schedule-meeting';
+import { scheduleMeetingAndAlertFounder } from '@/ai/flows/schedule-meeting';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -26,7 +26,13 @@ import { Separator } from '../ui/separator';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '../ui/alert-dialog';
 import { Textarea } from '../ui/textarea';
 
-const meetingSchema = ScheduleMeetingInputSchema;
+const meetingSchema = z.object({
+  opportunityId: z.string().min(1, { message: "Please select an opportunity." }),
+  title: z.string().min(3, { message: "Title must be at least 3 characters." }),
+  date: z.date({ required_error: "A date is required." }),
+  time: z.string().min(1, { message: "A time is required." }),
+  attendees: z.array(z.object({ name: z.string().min(1, { message: "Attendee name cannot be empty." }) })),
+});
 type MeetingFormValues = z.infer<typeof meetingSchema>;
 
 type Meeting = {
@@ -360,3 +366,5 @@ export function MeetingScheduler() {
     </>
   );
 }
+
+    
