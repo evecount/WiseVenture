@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { BookOpen, Lightbulb, Map, Milestone, ShieldCheck, DraftingCompass, Telescope, Anchor, ShipWheel, BarChart, Scale, BookUser, FileText, Bot, Loader2 } from "lucide-react";
+import { BookOpen, Lightbulb, Map, Milestone, ShieldCheck, DraftingCompass, Telescope, Anchor, ShipWheel, BarChart, Scale, BookUser, FileText, Bot, Loader2, Info } from "lucide-react";
 import { costItems } from "@/lib/data";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
@@ -65,6 +65,24 @@ export function FounderWorkbook() {
               The Founder's Journey: A Guided Plan
             </h1>
           </header>
+
+          <Card className="mb-8">
+            <CardHeader className="flex flex-row items-start gap-4">
+              <Info className="h-8 w-8 text-primary mt-1" />
+              <div>
+                <CardTitle className="font-headline">A Note to the Ambitious Founder</CardTitle>
+                <CardDescription>How to get a foot in the door.</CardDescription>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground">
+                Welcome. You've been given access to this guided workbook because an investor sees potential in your vision. This is the internal tool they use to vet opportunities before taking a formal meeting. It's designed to test your thinking, clarify your strategy, and prove you have the discipline required to build a real business.
+              </p>
+              <p className="text-muted-foreground mt-2">
+                Answering these questions thoughtfully is the single best way to get a foot in the door. Good luck.
+              </p>
+            </CardContent>
+          </Card>
 
           <Card className="mb-8">
             <CardHeader>
