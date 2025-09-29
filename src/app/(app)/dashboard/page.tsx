@@ -23,7 +23,7 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:gap-8 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle className="font-headline">Company Performance</CardTitle>
+            <CardTitle className="font-headline">Portfolio Performance</CardTitle>
             <CardDescription>Monthly recurring revenue and active users.</CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
