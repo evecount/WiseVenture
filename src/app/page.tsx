@@ -34,7 +34,8 @@ export default function InvestorLandingPage() {
         setProfile({
           name: "Your Name",
           title: "Angel Investor & Venture Builder",
-          mandate: "",
+          mandate: "I invest in early-stage (pre-seed/seed) companies in [Your Industry] with a focus on [Your Focus Areas]. I prefer businesses with a clear path to profitability and a strong founding team. My typical check size is between $X and $Y.",
+          avatarUrl: ""
         })
       }
       setIsLoading(false);
@@ -47,7 +48,7 @@ export default function InvestorLandingPage() {
       <header className="px-4 lg:px-6 h-16 flex items-center border-b">
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
           <AreaChart className="h-6 w-6" />
-          <span className="ml-2 font-semibold font-headline">Investor's Dash</span>
+          <span className="ml-2 font-semibold font-headline">{profile?.name ? `${profile.name}'s Dash` : "Investor's Dash"}</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Button asChild variant="ghost">
@@ -68,7 +69,7 @@ export default function InvestorLandingPage() {
                   ) : profile?.avatarUrl ? (
                     <Image
                       src={profile.avatarUrl}
-                      alt="Angel Investor"
+                      alt={profile.name}
                       width={128}
                       height={128}
                       className="rounded-full object-cover"
@@ -109,7 +110,7 @@ export default function InvestorLandingPage() {
                   </CardHeader>
                   <CardContent>
                     <Button className="w-full" asChild>
-                      <Link href="/resource">Learn about my Mandate</Link>
+                      <Link href="/resource">Submit Your Business Plan</Link>
                     </Button>
                   </CardContent>
                 </Card>
