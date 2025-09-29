@@ -12,12 +12,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Wand2 } from 'lucide-react';
+import { getOpportunities } from '@/lib/data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
+  opportunityId: z.string().min(1, 'Please select an opportunity.'),
   projectDescription: z.string().min(10, 'Please provide a more detailed project description.'),
 });
 
 type Task = GenerateTasksFromPromptOutput['tasks'][0] & { completed: boolean };
+
+const opportunities = getOpportunities();
 
 export function TaskManager() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -27,6 +32,7 @@ export function TaskManager() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      opportunityId: '',
       projectDescription: '',
     },
   });
@@ -35,7 +41,9 @@ export function TaskManager() {
     setIsLoading(true);
     setTasks([]);
     try {
-      const result = await generateTasksFromPrompt(values);
+      const selectedOpportunity = opportunities.find(o => o.id === values.opportunityId);
+      const projectDescription = `For the project "${selectedOpportunity?.name}", ${values.projectDescription}`;
+      const result = await generateTasksFromPrompt({ projectDescription });
       if (result && result.tasks) {
         setTasks(result.tasks.map(task => ({ ...task, completed: false })));
       }
@@ -75,10 +83,34 @@ export function TaskManager() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
+                  name="opportunityId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Opportunity</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select an opportunity" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {opportunities.map((opp) => (
+                            <SelectItem key={opp.id} value={opp.id}>
+                              {opp.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="projectDescription"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Project Description</FormLabel>
+                      <FormLabel>Task Objective</FormLabel>
                       <FormControl>
                         <Textarea
                           placeholder="e.g., Launch a new marketing campaign for our Q3 product release..."

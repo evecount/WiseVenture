@@ -9,30 +9,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import Link from "next/link"
+import { getOpportunities } from "@/lib/data"
 
-const opportunities = [
-    {
-        id: "1",
-        name: "Flux",
-        description: "The objective system for a high-potential venture, ready for an operator.",
-        progress: 75,
-        status: "Operator Search",
-    },
-    {
-        id: "2",
-        name: "Project Chimera",
-        description: "A stealth-mode venture in the decentralized finance (DeFi) space.",
-        progress: 30,
-        status: "Milestone 1",
-    },
-    {
-        id: "3",
-        name: "Helios",
-        description: "Renewable energy solution for emerging markets.",
-        progress: 90,
-        status: "Pre-Launch",
-    }
-]
+const opportunities = getOpportunities();
 
 export default function OpportunitiesPage() {
   return (

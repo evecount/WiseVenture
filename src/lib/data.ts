@@ -52,3 +52,27 @@ export const getMeetings = () => [
     { id: 'MEET02', title: 'Investor Update', date: new Date(new Date().setDate(new Date().getDate() + 3)), time: '2:00 PM', with: ['Charlie'] },
     { id: 'MEET03', title: 'Product Roadmap Planning', date: new Date(new Date().setDate(new Date().getDate() + 5)), time: '11:00 AM', with: ['Alice', 'David', 'Eve'] },
 ];
+
+export const getOpportunities = () => [
+    {
+        id: "1",
+        name: "Flux",
+        description: "The objective system for a high-potential venture, ready for an operator.",
+        progress: 75,
+        status: "Operator Search",
+    },
+    {
+        id: "2",
+        name: "Project Chimera",
+        description: "A stealth-mode venture in the decentralized finance (DeFi) space.",
+        progress: 30,
+        status: "Milestone 1",
+    },
+    {
+        id: "3",
+        name: "Helios",
+        description: "Renewable energy solution for emerging markets.",
+        progress: 90,
+        status: "Pre-Launch",
+    }
+];
