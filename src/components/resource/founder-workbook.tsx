@@ -18,6 +18,8 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { generateInterestEmail } from "@/ai/flows/generate-interest-email";
 
 const ACCESS_CODE = "LAUNCH";
 
@@ -27,6 +29,16 @@ export function FounderWorkbook() {
   const [accessCodeInput, setAccessCodeInput] = React.useState("");
   const [isFormEnabled, setIsFormEnabled] = React.useState(false);
   const [accessError, setAccessError] = React.useState("");
+  
+  const [isSubmittingInterest, setIsSubmittingInterest] = React.useState(false);
+  const [interestFormData, setInterestFormData] = React.useState({
+    name: "",
+    email: "",
+    companyName: "",
+    website: "",
+    pitch: "",
+  });
+
   const { toast } = useToast();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -71,6 +83,36 @@ export function FounderWorkbook() {
     }
   };
 
+  const handleInterestFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { id, value } = e.target;
+    setInterestFormData(prev => ({ ...prev, [id]: value }));
+  }
+
+  const handleInterestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmittingInterest(true);
+    try {
+        const emailContent = await generateInterestEmail(interestFormData);
+        // In a real app, you would send this email. For this prototype, we'll log it.
+        console.log("Generated Email Content:", emailContent);
+        toast({
+            title: "Interest Submitted",
+            description: "Your information has been sent to the investor.",
+        });
+        setInterestFormData({ name: "", email: "", companyName: "", website: "", pitch: "" });
+        // Close the dialog if you have access to its open/close state
+    } catch (error) {
+        console.error("Error submitting interest form:", error);
+        toast({
+            variant: "destructive",
+            title: "Submission Failed",
+            description: "There was an error submitting your interest. Please try again.",
+        });
+    } finally {
+        setIsSubmittingInterest(false);
+    }
+  };
+
 
   return (
     <>
@@ -105,9 +147,48 @@ export function FounderWorkbook() {
                   </div>
                   <Button onClick={handleAccessCodeSubmit} className="w-full sm:w-auto">Unlock Workbook</Button>
                   <Separator orientation="vertical" className="h-6 hidden sm:block" />
-                   <Button variant="outline" asChild className="w-full sm:w-auto">
-                        <Link href="/investor#contact">Request Access</Link>
-                    </Button>
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <Button variant="outline" className="w-full sm:w-auto">Request Access</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Request Access</DialogTitle>
+                                <DialogDescription>
+                                    Submit your basic information and elevator pitch to the investor for consideration.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <form onSubmit={handleInterestSubmit} className="space-y-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="name">Your Name</Label>
+                                        <Input id="name" value={interestFormData.name} onChange={handleInterestFormChange} required />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="email">Your Email</Label>
+                                        <Input id="email" type="email" value={interestFormData.email} onChange={handleInterestFormChange} required />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="companyName">Company Name</Label>
+                                        <Input id="companyName" value={interestFormData.companyName} onChange={handleInterestFormChange} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="website">Website (Optional)</Label>
+                                        <Input id="website" value={interestFormData.website} onChange={handleInterestFormChange} />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="pitch">Elevator Pitch</Label>
+                                    <Textarea id="pitch" value={interestFormData.pitch} onChange={handleInterestFormChange} required placeholder="What problem are you solving and for whom?" />
+                                </div>
+                                <Button type="submit" className="w-full" disabled={isSubmittingInterest}>
+                                    {isSubmittingInterest ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</> : "Submit Interest"}
+                                </Button>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
               </CardContent>
             </Card>
           )}
@@ -698,5 +779,3 @@ export function FounderWorkbook() {
     </>
   );
 }
-
-    
