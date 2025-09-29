@@ -8,6 +8,8 @@ import {
   FileText,
   LayoutDashboard,
   Rocket,
+  CalendarCheck,
+  ListTodo,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -23,6 +25,8 @@ const menuItems = [
   { href: '/investments', label: 'Investments', icon: Briefcase },
   { href: '/opportunity', label: 'Opportunity', icon: Rocket },
   { href: '/documents', label: 'Documents', icon: FileText },
+  { href: '/tasks', label: 'Tasks', icon: ListTodo },
+  { href: '/meetings', label: 'Meetings', icon: CalendarCheck },
 ];
 
 export function AppSidebar() {
@@ -42,7 +46,7 @@ export function AppSidebar() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname.startsWith(item.href)}
                 tooltip={item.label}
               >
                 <Link href={item.href}>
