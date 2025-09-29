@@ -13,44 +13,86 @@ import { InvestmentMixChart } from "@/components/dashboard/investment-mix-chart"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { notFound } from "next/navigation"
 import { useState, useEffect } from "react";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { Loader2 } from "lucide-react";
+import { Loader2, Key, Link as LinkIcon, Copy } from "lucide-react";
+import { generateFounderPortal } from "@/ai/flows/generate-founder-portal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { Label } from "@/components/ui/label";
 
 type Opportunity = {
     id: string;
     name: string;
     description: string;
+    founderName?: string;
+    accessKey?: string;
     [key: string]: any;
 }
 
 export default function OpportunityDashboardPage({ params }: { params: { id: string } }) {
     const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [founderName, setFounderName] = useState('');
+    const { toast } = useToast();
 
     useEffect(() => {
-        const fetchOpportunity = async () => {
-            if (!params.id) return;
-            setIsLoading(true);
-            try {
-                const docRef = doc(db, "opportunities", params.id);
-                const docSnap = await getDoc(docRef);
+        if (!params.id) return;
+        setIsLoading(true);
 
-                if (docSnap.exists()) {
-                    setOpportunity({ id: docSnap.id, ...docSnap.data() } as Opportunity);
-                } else {
-                    notFound();
+        const docRef = doc(db, "opportunities", params.id);
+        
+        const unsubscribe = onSnapshot(docRef, (docSnap) => {
+            if (docSnap.exists()) {
+                const data = { id: docSnap.id, ...docSnap.data() } as Opportunity;
+                setOpportunity(data);
+                if (data.founderName) {
+                    setFounderName(data.founderName);
                 }
-            } catch (error) {
-                console.error("Error fetching opportunity:", error);
+            } else {
                 notFound();
-            } finally {
-                setIsLoading(false);
             }
-        };
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching opportunity:", error);
+            notFound();
+            setIsLoading(false);
+        });
 
-        fetchOpportunity();
+        // Cleanup subscription on unmount
+        return () => unsubscribe();
+
     }, [params.id]);
+
+     const handleGeneratePortal = async () => {
+        if (!founderName.trim()) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Please enter the founder\'s name.' });
+            return;
+        }
+        setIsGenerating(true);
+        try {
+            const result = await generateFounderPortal({
+                opportunityId: params.id,
+                founderName: founderName,
+            });
+            // The onSnapshot listener will update the state automatically
+            toast({ title: 'Success', description: 'Founder portal generated!' });
+        } catch (error) {
+            console.error("Error generating founder portal:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not generate the portal.' });
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+    
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text);
+        toast({ title: "Copied!", description: "The text has been copied to your clipboard." });
+    };
+
+    const portalUrl = opportunity?.accessKey ? `${window.location.origin}/portal/${opportunity.id}?key=${opportunity.accessKey}` : '';
 
 
     if (isLoading) {
@@ -90,15 +132,51 @@ export default function OpportunityDashboardPage({ params }: { params: { id: str
                 </CardContent>
                 </Card>
                 <div className="lg:col-span-2 grid gap-4 auto-rows-min">
-                    <Card>
+                     <Card>
                         <CardHeader>
-                            <CardTitle className="font-headline">Investment Mix</CardTitle>
-                            <CardDescription>Distribution of your portfolio by sector.</CardDescription>
+                            <CardTitle className="font-headline">Founder Portal</CardTitle>
+                            <CardDescription>Generate a secure portal for your founder to update their progress.</CardDescription>
                         </CardHeader>
-                        <CardContent className="flex justify-center">
-                            <InvestmentMixChart />
+                        <CardContent className="space-y-4">
+                            {!opportunity.accessKey ? (
+                                <>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="founder-name">Founder's Name</Label>
+                                        <Input 
+                                            id="founder-name" 
+                                            placeholder="Enter the founder's first name" 
+                                            value={founderName} 
+                                            onChange={(e) => setFounderName(e.target.value)} 
+                                        />
+                                    </div>
+                                    <Button onClick={handleGeneratePortal} disabled={isGenerating || !founderName} className="w-full">
+                                        {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Key className="mr-2 h-4 w-4" />}
+                                        Generate Portal
+                                    </Button>
+                                </>
+                            ) : (
+                                <div className="space-y-3">
+                                    <p className="text-sm">Founder: <strong>{opportunity.founderName}</strong></p>
+                                    <div className="space-y-1">
+                                        <Label className="flex items-center gap-2"><LinkIcon className="h-4 w-4" /> Portal Link</Label>
+                                        <div className="flex gap-2">
+                                            <Input value={portalUrl} readOnly />
+                                            <Button variant="outline" size="icon" onClick={() => copyToClipboard(portalUrl)}><Copy className="h-4 w-4" /></Button>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <Label className="flex items-center gap-2"><Key className="h-4 w-4" /> Access Key</Label>
+                                        <div className="flex gap-2">
+                                            <Input value={opportunity.accessKey} readOnly />
+                                            <Button variant="outline" size="icon" onClick={() => copyToClipboard(opportunity.accessKey)}><Copy className="h-4 w-4" /></Button>
+                                        </div>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground pt-2">Share the Portal Link with your founder. They will need it to access their task dashboard.</p>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
+
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline">Recent Activity</CardTitle>

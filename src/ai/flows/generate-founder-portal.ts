@@ -10,7 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { v4 as uuidv4 } from 'uuid';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 const GenerateFounderPortalInputSchema = z.object({
@@ -43,7 +43,14 @@ const generateFounderPortalFlow = ai.defineFlow(
     const accessKey = uuidv4();
     const portalUrl = `/portal/${input.opportunityId}?key=${accessKey}`;
 
-    // Store the access key in Firestore so we can verify it later.
+    // Store the access key in the opportunity document itself.
+    const opportunityRef = doc(db, 'opportunities', input.opportunityId);
+    await updateDoc(opportunityRef, {
+        founderName: input.founderName,
+        accessKey: accessKey,
+    });
+    
+    // Also store in a separate collection for easy lookup/verification
     const portalRef = doc(db, 'portals', input.opportunityId);
     await setDoc(portalRef, {
         opportunityId: input.opportunityId,
