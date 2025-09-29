@@ -1,3 +1,5 @@
+
+'use client';
 import {
   Card,
   CardContent,
@@ -9,14 +11,58 @@ import { StatCard } from "@/components/dashboard/stat-card"
 import { PerformanceChart } from "@/components/dashboard/performance-chart"
 import { InvestmentMixChart } from "@/components/dashboard/investment-mix-chart"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
-import { getOpportunityById } from "@/lib/data"
 import { notFound } from "next/navigation"
+import { useState, useEffect } from "react";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Loader2 } from "lucide-react";
+
+type Opportunity = {
+    id: string;
+    name: string;
+    description: string;
+    [key: string]: any;
+}
 
 export default function OpportunityDashboardPage({ params }: { params: { id: string } }) {
-    const opportunity = getOpportunityById(params.id)
+    const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchOpportunity = async () => {
+            if (!params.id) return;
+            setIsLoading(true);
+            try {
+                const docRef = doc(db, "opportunities", params.id);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    setOpportunity({ id: docSnap.id, ...docSnap.data() } as Opportunity);
+                } else {
+                    notFound();
+                }
+            } catch (error) {
+                console.error("Error fetching opportunity:", error);
+                notFound();
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchOpportunity();
+    }, [params.id]);
+
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center h-[80vh]">
+                <Loader2 className="h-16 w-16 animate-spin text-primary" />
+            </div>
+        )
+    }
 
     if (!opportunity) {
-        notFound();
+        return notFound();
     }
 
   return (
