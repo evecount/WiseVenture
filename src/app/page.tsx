@@ -99,8 +99,7 @@ export default function InvestorLandingPage() {
     <div className="flex flex-col min-h-screen bg-background">
       <header className="px-4 lg:px-6 h-16 flex items-center border-b">
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
-          <Image src="/logos/wiseventure.png" alt="Wise Ventures Logo" width={32} height={32} />
-          <span className="ml-2 font-semibold font-headline">Wise Ventures</span>
+          <Image src="/logos/wiseventure.png" alt="Wise Ventures Logo" width={140} height={32} />
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Button asChild variant="ghost">

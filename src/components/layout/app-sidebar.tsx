@@ -23,6 +23,7 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from '@/components/ui/sidebar';
+import Image from 'next/image';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -41,8 +42,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="group-data-[collapsible=icon]:justify-center">
         <Link href="/dashboard" className="flex items-center gap-2 font-headline text-lg font-semibold">
-          <AreaChart className="h-6 w-6 text-primary" />
-          <span className="group-data-[collapsible=icon]:hidden">Wise Ventures</span>
+           <Image src="/logos/wiseventure.png" alt="Wise Ventures Logo" width={140} height={32} className="group-data-[collapsible=icon]:hidden"/>
+           <Image src="/logos/wiseventure.png" alt="Wise Ventures Logo" width={32} height={32} className="hidden group-data-[collapsible=icon]:block"/>
         </Link>
       </SidebarHeader>
       <SidebarContent>
