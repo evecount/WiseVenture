@@ -111,7 +111,7 @@ export default function InvestorLandingPage() {
         </nav>
       </header>
       <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
+        <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
           <div className="container px-4 md:px-6">
             <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
               <div className="flex flex-col items-center justify-center space-y-4 text-center lg:text-left lg:items-start">
@@ -219,7 +219,7 @@ export default function InvestorLandingPage() {
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+        <section className="w-full py-12 md:py-16 lg:py-20 bg-muted">
             <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
                 <div className="space-y-3">
                 <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-headline">
@@ -232,7 +232,7 @@ export default function InvestorLandingPage() {
             </div>
         </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32">
+        <section className="w-full py-12 md:py-16 lg:py-20">
           <div className="container px-4 md:px-6">
              <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-2 lg:gap-12">
                 <div className="flex flex-col justify-center space-y-4">
@@ -253,7 +253,7 @@ export default function InvestorLandingPage() {
           </div>
         </section>
       </main>
-      <footer className="bg-muted py-12">
+      <footer className="bg-muted py-8">
         <div className="container px-4 md:px-6 text-center">
             <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl font-headline">
                 Get Your Own Investor's Dash
@@ -261,7 +261,7 @@ export default function InvestorLandingPage() {
             <p className="max-w-3xl mx-auto text-muted-foreground md:text-lg mt-2">
                Ready to have your own personalized venture platform? Contact us to get started.
             </p>
-            <div className="mt-8">
+            <div className="mt-6">
                 <Button asChild>
                     <Link href="mailto:hello@example.com?subject=Inquiry: Get Your Own Investor's Dash">Contact Us</Link>
                 </Button>
